@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#f7f9fc">
   <meta name="description" content="WAIN يساعدك تكتشف الأماكن والتجارب القريبة منك.">
   <title>WAIN — اكتشف وين تروح</title>
+
+  <style>
 .nav-actions {
   display: flex;
   align-items: center;
@@ -38,7 +40,6 @@
   background: #e8f7ff;
   color: var(--blue-dark);
 }
-  <style>
     @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
     :root{--bg:#f7f9fc;--surface:#fff;--ink:#101c2c;--muted:#78869a;--blue:#57bce9;--blue-dark:#168ec5;--line:#e8eef4;--radius:22px}
     *{box-sizing:border-box}
@@ -263,7 +264,7 @@ let showingFavorites = false;
     if (["museum", "gallery", "attraction", "artwork", "viewpoint", "zoo", "theme_park"].includes(tourism)) {
       return { key: "culture", label: "ثقافة ومعالم", icon: "🏛️", color: "purple" };
     }
-    if (["sports_centre", "stadium", "fitness_centre", "swimming_pool", " bowling_alley"].includes(leisure) ||
+    if (["sports_centre", "stadium", "fitness_centre", "swimming_pool", "bowling_alley"].includes(leisure) ||
         ["cinema", "theatre", "arts_centre", "community_centre"].includes(amenity) ||
         ["attraction", "theme_park"].includes(leisure)) {
       return { key: "fun", label: "ترفيه وأنشطة", icon: "🎯", color: "pink" };
@@ -422,69 +423,28 @@ renderPlaces();    });
     return card;
   }
 
-  function renderPlaces() {function renderPlaces() {
-  const query = searchInput.value.trim().toLocaleLowerCase("ar");
-
-  const filtered = allPlaces.filter(place => {
-    const matchesCategory =
-      currentCategory === "all" || place.category.key === currentCategory;
-
-    const matchesQuery =
-      !query ||
-      place.name.toLocaleLowerCase("ar").includes(query) ||
-      place.address.toLocaleLowerCase("ar").includes(query);
-
-    const matchesFavorites =
-      !showingFavorites || favorites.includes(place.id);
-
-    return matchesCategory && matchesQuery && matchesFavorites;
-  });
-
-  resultsEl.replaceChildren();
-  countEl.textContent = `${filtered.length} مكان`;
-
-  titleEl.textContent = showingFavorites
-    ? "أماكنك المفضلة"
-    : query ? "نتائج البحث" : "أماكن حولك";
-
-  if (!filtered.length) {
-    const empty = document.createElement("div");
-    empty.className = "empty";
-
-    const symbol = document.createElement("b");
-    symbol.textContent = "♡";
-
-    const message = document.createElement("span");
-    message.textContent = showingFavorites
-      ? "ما حفظت أي مكان في المفضلة حتى الآن."
-      : allPlaces.length
-        ? "ما لقينا مكانًا يطابق بحثك."
-        : "ما فيه نتائج لعرضها حاليًا. حاول البحث مرة ثانية.";
-
-    empty.append(symbol, message);
-    resultsEl.append(empty);
-    return;
-  }
-
-  filtered.forEach(place => {
-    resultsEl.append(createPlaceCard(place));
-  });
-}
+  function renderPlaces() {
+    const query = searchInput.value.trim().toLocaleLowerCase("ar");
+    const filtered = allPlaces.filter(place => {
+      const matchesCategory = currentCategory === "all" || place.category.key === currentCategory;
+      const matchesQuery = !query ||
+        place.name.toLocaleLowerCase("ar").includes(query) ||
+        (place.address || "").toLocaleLowerCase("ar").includes(query);
+      const matchesFavorites = !showingFavorites || favorites.includes(place.id);
+      return matchesCategory && matchesQuery && matchesFavorites;
     });
-
     resultsEl.replaceChildren();
     countEl.textContent = `${filtered.length} مكان`;
-    titleEl.textContent = query ? "نتائج البحث" : "أماكن حولك";
-
+    titleEl.textContent = showingFavorites ? "أماكنك المفضلة" : query ? "نتائج البحث" : "أماكن حولك";
     if (!filtered.length) {
       const empty = document.createElement("div");
       empty.className = "empty";
       const symbol = document.createElement("b");
-      symbol.textContent = "✦";
+      symbol.textContent = "♡";
       const message = document.createElement("span");
-      message.textContent = allPlaces.length
-        ? "ما لقينا مكانًا يطابق بحثك. جرّب كلمة ثانية أو تصنيفًا مختلفًا."
-        : "ما فيه نتائج لعرضها حاليًا. اضغط زر البحث أو حاول مرة ثانية.";
+      message.textContent = showingFavorites
+        ? "ما حفظت أي مكان في المفضلة حتى الآن."
+        : allPlaces.length ? "ما لقينا مكانًا يطابق بحثك." : "ما فيه نتائج لعرضها حاليًا. حاول البحث مرة ثانية.";
       empty.append(symbol, message);
       resultsEl.append(empty);
       return;
