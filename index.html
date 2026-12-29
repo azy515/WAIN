@@ -1,454 +1,459 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f7f9fc">
-<title>WAIN — اكتشف وين تروح</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
-
-:root {
-  --bg:#f7f9fc;
-  --surface:#fff;
-  --ink:#101c2c;
-  --muted:#8793a4;
-  --blue:#57bce9;
-  --blue-dark:#168ec5;
-  --line:#e9eef4;
-  --radius:22px;
-}
-*{box-sizing:border-box}
-body{
- margin:0;background:var(--bg);color:var(--ink);
- font-family:"Thmanyah Sans","IBM Plex Sans Arabic",sans-serif;
-}
-button,input,select{font:inherit}
-button{cursor:pointer}
-a{color:inherit;text-decoration:none}
-.container{max-width:1200px;margin:auto;padding:0 26px}
-header{
- height:82px;background:#ffffffed;border-bottom:1px solid var(--line);
- display:flex;align-items:center;position:sticky;top:0;z-index:10;
- backdrop-filter:blur(15px)
-}
-.nav{display:flex;align-items:center;justify-content:space-between;width:100%}
-.logo{font-size:29px;font-weight:900;letter-spacing:3px;color:var(--blue-dark)}
-.logo span{color:var(--ink)}
-.navlinks{display:flex;gap:30px;color:#687589;font-size:14px}
-.navlinks a:hover{color:var(--blue-dark)}
-.location{border:1px solid var(--line);padding:10px 15px;border-radius:13px;font-size:13px;background:white}
-.hero{padding:75px 0 48px}
-.hero-inner{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:35px}
-.eyebrow{color:var(--blue-dark);font-size:13px;font-weight:700;letter-spacing:1px}
-h1{font-size:clamp(43px,6vw,70px);line-height:1.2;margin:17px 0}
-h1 span{color:var(--blue-dark)}
-.hero p{color:var(--muted);font-size:16px;line-height:2;max-width:490px}
-.hero-art{
- min-height:280px;border-radius:30px;position:relative;overflow:hidden;
- background:linear-gradient(145deg,#d8f3ff,#85d1f2 60%,#bceaff);
- display:flex;align-items:center;justify-content:center;
-}
-.hero-art:before,.hero-art:after{
- content:"";position:absolute;border:1px solid #ffffff75;border-radius:50%;
- width:280px;height:280px;
-}
-.hero-art:after{width:400px;height:400px}
-.hero-icon{font-size:100px;z-index:1;filter:drop-shadow(0 15px 15px #278cb544)}
-.art-label{position:absolute;bottom:20px;right:22px;background:#ffffffc9;padding:10px 15px;border-radius:12px;font-size:12px;z-index:2}
-.search-panel{
- background:white;border:1px solid var(--line);border-radius:24px;
- padding:25px;box-shadow:0 12px 40px #172c4010;
-}
-.panel-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
-.panel-heading h2{font-size:19px;margin:0}
-.panel-heading small{color:var(--muted)}
-.filters{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.field label{font-size:12px;color:var(--muted);display:block;margin-bottom:9px}
-.field select{
- width:100%;padding:14px 12px;border:1px solid var(--line);
- background:#fafbfd;border-radius:13px;color:var(--ink);outline:none;
-}
-.field select:focus{border-color:var(--blue)}
-.primary{
- border:0;background:var(--ink);color:white;border-radius:13px;
- padding:14px 23px;font-weight:700;transition:.2s;
-}
-.primary:hover{background:var(--blue-dark);transform:translateY(-2px)}
-.search-button{width:100%;margin-top:18px}
-.section{padding:55px 0}
-.section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:23px}
-.section-head h2{font-size:25px;margin:0 0 7px}
-.section-head p{margin:0;color:var(--muted);font-size:13px}
-.categories{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px}
-.chip{
- white-space:nowrap;padding:11px 19px;border-radius:30px;
- background:white;border:1px solid var(--line);color:#657185;
- font-size:13px;transition:.2s
-}
-.chip.active,.chip:hover{background:var(--ink);color:white;border-color:var(--ink)}
-.results{display:grid;grid-template-columns:repeat(3,1fr);gap:19px}
-.card{
- background:white;border:1px solid var(--line);border-radius:21px;
- overflow:hidden;transition:.25s;position:relative;
-}
-.card:hover{transform:translateY(-5px);box-shadow:0 15px 35px #172c4012}
-.card-image{
- height:170px;display:flex;align-items:center;justify-content:center;
- font-size:65px;position:relative;
-}
-.card-image.blue{background:linear-gradient(135deg,#dff5ff,#a5def5)}
-.card-image.purple{background:linear-gradient(135deg,#eee8ff,#cfc3f8)}
-.card-image.green{background:linear-gradient(135deg,#e1f5e8,#a6dfbd)}
-.card-image.orange{background:linear-gradient(135deg,#fff0dc,#f5c98f)}
-.card-image.pink{background:linear-gradient(135deg,#ffe8f0,#f3b8d0)}
-.card-image.gray{background:linear-gradient(135deg,#e8edf2,#c5d2df)}
-.card-tag{
- position:absolute;top:13px;right:13px;background:#ffffffde;
- padding:7px 11px;border-radius:9px;font-size:11px
-}
-.favorite{
- position:absolute;left:13px;top:12px;width:35px;height:35px;
- border:0;border-radius:50%;background:#ffffffdd;font-size:17px;
-}
-.card-body{padding:18px}
-.card-body h3{font-size:17px;margin:0 0 8px}
-.card-body p{font-size:12px;color:var(--muted);line-height:1.8;margin:0 0 16px}
-.card-footer{display:flex;justify-content:space-between;align-items:center;font-size:12px}
-.card-footer strong{color:var(--blue-dark)}
-.card-footer span{color:var(--muted)}
-.empty{
- grid-column:1/-1;text-align:center;background:white;padding:50px;
- border:1px solid var(--line);border-radius:20px;color:var(--muted)
-}
-.empty b{display:block;font-size:40px;margin-bottom:12px}
-.about{
- background:var(--ink);color:white;border-radius:27px;padding:38px;
- display:flex;justify-content:space-between;align-items:center;gap:20px
-}
-.about h2{font-size:27px;margin:0 0 10px}
-.about p{color:#b5c2d0;font-size:13px;line-height:2;max-width:550px}
-.about-mark{font-size:65px;color:var(--blue);font-weight:900}
-footer{padding:35px 0;color:var(--muted);font-size:12px}
-.footer-inner{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
-.toast{
- position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);
- background:var(--ink);color:white;padding:13px 22px;
- border-radius:13px;opacity:0;pointer-events:none;transition:.25s;z-index:20
-}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:800px){
- .hero-inner{grid-template-columns:1fr}
- .hero-art{min-height:190px}
- .filters{grid-template-columns:repeat(2,1fr)}
- .results{grid-template-columns:repeat(2,1fr)}
- .navlinks{display:none}
-}
-@media(max-width:520px){
- .container{padding:0 17px}
- .hero{padding-top:45px}
- .filters{grid-template-columns:1fr 1fr}
- .results{grid-template-columns:1fr}
- .section{padding:38px 0}
- .about{padding:25px}
- .about-mark{display:none}
- .location{font-size:11px}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f9fc">
+  <meta name="description" content="WAIN يساعدك تكتشف الأماكن والتجارب القريبة منك.">
+  <title>WAIN — اكتشف وين تروح</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+    :root{--bg:#f7f9fc;--surface:#fff;--ink:#101c2c;--muted:#78869a;--blue:#57bce9;--blue-dark:#168ec5;--line:#e8eef4;--radius:22px}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:"Thmanyah Sans","IBM Plex Sans Arabic",sans-serif}
+    button,input{font:inherit}
+    button,a{-webkit-tap-highlight-color:transparent}
+    button{cursor:pointer}
+    a{color:inherit;text-decoration:none}
+    .container{width:min(1160px,calc(100% - 40px));margin:auto}
+    header{height:76px;background:#fffffff0;border-bottom:1px solid var(--line);display:flex;align-items:center;position:sticky;top:0;z-index:10;backdrop-filter:blur(14px)}
+    .nav{display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .logo{font-size:28px;font-weight:700;letter-spacing:2px;color:var(--blue-dark)}
+    .logo span{color:var(--ink)}
+    .navlinks{display:flex;gap:28px;color:#687589;font-size:14px}
+    .navlinks a:hover{color:var(--blue-dark)}
+    .city-label{border:1px solid var(--line);padding:9px 13px;border-radius:12px;background:white;font-size:13px}
+    .hero{padding:65px 0 38px}
+    .hero-inner{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:34px}
+    .eyebrow{color:var(--blue-dark);font-size:12px;font-weight:700;letter-spacing:1px}
+    h1{font-size:clamp(42px,6vw,68px);line-height:1.2;margin:15px 0}
+    h1 span{color:var(--blue-dark)}
+    .hero p{color:var(--muted);font-size:16px;line-height:2;max-width:520px}
+    .hero-art{min-height:255px;border-radius:28px;background:linear-gradient(145deg,#d8f3ff,#85d1f2 60%,#bceaff);display:grid;place-items:center;position:relative;overflow:hidden}
+    .hero-art:before,.hero-art:after{content:"";position:absolute;border:1px solid #ffffff80;border-radius:50%;width:270px;height:270px}
+    .hero-art:after{width:390px;height:390px}
+    .hero-icon{font-size:92px;z-index:1;filter:drop-shadow(0 12px 14px #278cb544)}
+    .art-label{position:absolute;bottom:18px;right:20px;background:#ffffffd9;padding:9px 13px;border-radius:11px;font-size:12px;z-index:2}
+    .search-panel{background:white;border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 12px 40px #172c4010}
+    .panel-heading,.section-head{display:flex;justify-content:space-between;align-items:center;gap:15px}
+    .panel-heading{margin-bottom:17px}
+    .panel-heading h2{font-size:19px;margin:0}
+    .panel-heading small,.section-head p{color:var(--muted)}
+    .search-row{display:flex;gap:12px}
+    .search-row input{flex:1;min-width:0;padding:14px;border:1px solid var(--line);border-radius:13px;background:#fafbfd;outline:none;color:var(--ink)}
+    .search-row input:focus{border-color:var(--blue-dark)}
+    .primary{border:0;background:var(--ink);color:white;border-radius:13px;padding:13px 22px;font-weight:700;transition:.2s}
+    .primary:hover{background:var(--blue-dark);transform:translateY(-1px)}
+    .secondary{border:1px solid var(--line);background:white;color:var(--ink);border-radius:13px;padding:12px 17px;font-weight:600}
+    .secondary:hover{border-color:var(--blue-dark);color:var(--blue-dark)}
+    .location-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:13px}
+    .hint{font-size:12px;color:var(--muted);line-height:1.8;margin:12px 0 0}
+    .section{padding:44px 0}
+    .section-head{align-items:end;margin-bottom:20px}
+    .section-head h2{font-size:24px;margin:0 0 6px}
+    .section-head p{font-size:13px;margin:0}
+    .categories{display:flex;gap:9px;overflow-x:auto;padding:0 0 8px}
+    .chip{white-space:nowrap;padding:10px 17px;border-radius:30px;background:white;border:1px solid var(--line);color:#657185;font-size:13px}
+    .chip.active,.chip:hover{background:var(--ink);color:white;border-color:var(--ink)}
+    .status{background:#eef8fd;border:1px solid #d9effa;color:#245c78;border-radius:14px;padding:13px 16px;font-size:13px;line-height:1.8;margin-bottom:18px}
+    .results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+    .card{background:white;border:1px solid var(--line);border-radius:19px;overflow:hidden;transition:.2s;min-width:0}
+    .card:hover{transform:translateY(-3px);box-shadow:0 12px 28px #172c4010}
+    .card-top{height:132px;display:grid;place-items:center;background:linear-gradient(135deg,#dff5ff,#a5def5);font-size:52px;position:relative}
+    .card-top.green{background:linear-gradient(135deg,#e1f5e8,#a6dfbd)}
+    .card-top.purple{background:linear-gradient(135deg,#eee8ff,#cfc3f8)}
+    .card-top.orange{background:linear-gradient(135deg,#fff0dc,#f5c98f)}
+    .card-top.pink{background:linear-gradient(135deg,#ffe8f0,#f3b8d0)}
+    .card-top.gray{background:linear-gradient(135deg,#e8edf2,#c5d2df)}
+    .tag{position:absolute;top:12px;right:12px;background:#ffffffdf;padding:6px 9px;border-radius:8px;font-size:11px}
+    .favorite{position:absolute;left:12px;top:10px;width:34px;height:34px;border:0;border-radius:50%;background:#ffffffdf;font-size:19px;color:#d34c72}
+    .card-body{padding:16px}
+    .card-body h3{font-size:16px;margin:0 0 7px}
+    .card-body p{font-size:12px;color:var(--muted);line-height:1.8;margin:0 0 12px;min-height:42px}
+    .meta{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11px;color:var(--muted);margin-bottom:13px}
+    .card-actions{display:flex;gap:8px}
+    .card-actions a{display:inline-flex;justify-content:center;align-items:center;flex:1;border:1px solid var(--line);border-radius:10px;padding:9px;font-size:12px;font-weight:600}
+    .card-actions a:first-child{background:var(--ink);color:white;border-color:var(--ink)}
+    .empty{grid-column:1/-1;text-align:center;background:white;padding:42px 20px;border:1px solid var(--line);border-radius:18px;color:var(--muted);line-height:2}
+    .empty b{display:block;font-size:35px;margin-bottom:8px;color:var(--blue-dark)}
+    .about{background:var(--ink);color:white;border-radius:25px;padding:34px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+    .about h2{font-size:25px;margin:8px 0}
+    .about p{color:#b5c2d0;font-size:13px;line-height:2;max-width:620px;margin:0}
+    .about-mark{font-size:58px;color:var(--blue);font-weight:700}
+    footer{padding:30px 0;color:var(--muted);font-size:12px}
+    .footer-inner{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+    .attribution{font-size:11px;color:var(--muted);line-height:1.8;margin-top:16px}
+    .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,15px);background:var(--ink);color:white;padding:12px 19px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:calc(100% - 30px);text-align:center;font-size:13px}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #80cdef;outline-offset:2px}
+    @media(max-width:800px){.hero-inner{grid-template-columns:1fr}.hero-art{min-height:190px}.results{grid-template-columns:repeat(2,minmax(0,1fr))}.navlinks{display:none}}
+    @media(max-width:540px){.container{width:calc(100% - 30px)}.hero{padding-top:40px}.results{grid-template-columns:1fr}.search-row{flex-direction:column}.search-row .primary{width:100%}.section{padding:35px 0}.about{padding:24px}.about-mark{display:none}.city-label{font-size:11px}.section-head h2{font-size:21px}}
+  </style>
 </head>
 <body>
-
 <header>
- <div class="container nav">
-  <a class="logo" href="#">WAIN<span>.</span></a>
-  <nav class="navlinks">
-   <a href="#discover">اكتشف</a>
-   <a href="#categories">التصنيفات</a>
-   <a href="#about">عن وين</a>
-  </nav>
-  <div class="location">📍 الرياض، السعودية</div>
- </div>
+  <div class="container nav">
+    <a class="logo" href="#" aria-label="WAIN الرئيسية">WAIN<span>.</span></a>
+    <nav class="navlinks" aria-label="القائمة الرئيسية">
+      <a href="#discover">اكتشف</a><a href="#categories">التصنيفات</a><a href="#about">عن WAIN</a>
+    </nav>
+    <div class="city-label" id="cityLabel">📍 الرياض، السعودية</div>
+  </div>
 </header>
 
 <main class="container">
-<section class="hero">
- <div class="hero-inner">
-  <div>
-   <div class="eyebrow">YOUR NEXT EXPERIENCE STARTS HERE</div>
-   <h1>وقتك يستاهل<br><span>تجربة مختلفة.</span></h1>
-   <p>مو عارف وين تروح؟ خلّ WAIN يساعدك تكتشف تجارب تناسب وقتك وميزانيتك ومزاجك.</p>
-  </div>
-  <div class="hero-art">
-   <div class="hero-icon">✦</div>
-   <div class="art-label">اكتشف شيئًا جديدًا اليوم</div>
-  </div>
- </div>
-</section>
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="eyebrow">YOUR NEXT EXPERIENCE STARTS HERE</div>
+        <h1>وقتك يستاهل<br><span>تجربة مختلفة.</span></h1>
+        <p>مو عارف وين تروح؟ اكتشف أماكن حقيقية حولك، واختر وجهتك الجاية بسهولة.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-icon">✦</div><div class="art-label">اكتشف شيئًا جديدًا اليوم</div>
+      </div>
+    </div>
+  </section>
 
-<section class="search-panel" id="discover">
- <div class="panel-heading">
-  <h2>خلّنا نلقى لك تجربة</h2>
-  <small>خصص بحثك</small>
- </div>
- <div class="filters">
-  <div class="field">
-   <label for="budget">ميزانيتك</label>
-   <select id="budget">
-    <option value="0">مجانية</option>
-    <option value="50" selected>حتى ٥٠ ريال</option>
-    <option value="100">حتى ١٠٠ ريال</option>
-    <option value="300">حتى ٣٠٠ ريال</option>
-    <option value="999">بدون حدود</option>
-   </select>
-  </div>
-  <div class="field">
-   <label for="duration">الوقت المتاح</label>
-   <select id="duration">
-    <option value="1">ساعة</option>
-    <option value="2" selected>ساعتين</option>
-    <option value="4">٤ ساعات</option>
-    <option value="8">يوم كامل</option>
-   </select>
-  </div>
-  <div class="field">
-   <label for="mood">وش جوّك؟</label>
-   <select id="mood">
-    <option value="all">أي شيء</option>
-    <option value="calm">هدوء واسترخاء</option>
-    <option value="fun">وناسة وضحك</option>
-    <option value="active">حركة ومغامرة</option>
-    <option value="discover">اكتشاف وتجربة</option>
-   </select>
-  </div>
-  <div class="field">
-   <label for="people">مع مين؟</label>
-   <select id="people">
-    <option value="all">أي مجموعة</option>
-    <option value="solo">لحالي</option>
-    <option value="friends">الأصدقاء</option>
-    <option value="family">العائلة</option>
-   </select>
-  </div>
- </div>
- <button class="primary search-button" id="searchBtn">اكتشف تجربتي ←</button>
-</section>
+  <section class="search-panel" id="discover">
+    <div class="panel-heading"><h2>وين ودك تروح؟</h2><small>اكتشف أماكن قريبة منك</small></div>
+    <div class="search-row">
+      <input id="searchInput" type="search" placeholder="ابحث عن مقهى، حديقة، متحف..." aria-label="ابحث عن مكان">
+      <button class="primary" id="searchBtn" type="button">ابحث عن أماكن</button>
+    </div>
+    <div class="location-actions">
+      <button class="secondary" id="locationBtn" type="button">📍 استخدم موقعي الحالي</button>
+      <button class="secondary" id="riyadhBtn" type="button">العودة إلى الرياض</button>
+    </div>
+    <p class="hint" id="locationHint">يبدأ البحث من وسط الرياض بشكل افتراضي. تقدر تسمح بالوصول لموقعك لعرض الأماكن الأقرب لك. لن نطلب موقعك إلا عند الضغط على الزر.</p>
+  </section>
 
-<section class="section" id="categories">
- <div class="section-head">
-  <div>
-   <h2>اكتشف حسب مزاجك</h2>
-   <p>اختر نوع التجربة اللي تناسبك</p>
-  </div>
- </div>
- <div class="categories" id="chips">
-  <button class="chip active" data-category="all">الكل</button>
-  <button class="chip" data-category="calm">☁️ هدوء</button>
-  <button class="chip" data-category="fun">🎮 ترفيه</button>
-  <button class="chip" data-category="active">⚡ مغامرة</button>
-  <button class="chip" data-category="discover">✨ اكتشاف</button>
- </div>
-</section>
+  <section class="section" id="categories">
+    <div class="section-head"><div><h2>اكتشف حسب النوع</h2><p>اختر التصنيف اللي يناسبك</p></div></div>
+    <div class="categories" id="chips">
+      <button class="chip active" type="button" data-category="all">الكل</button>
+      <button class="chip" type="button" data-category="food">☕ مقاهي ومطاعم</button>
+      <button class="chip" type="button" data-category="nature">🌳 حدائق وطبيعة</button>
+      <button class="chip" type="button" data-category="culture">🏛️ ثقافة ومعالم</button>
+      <button class="chip" type="button" data-category="fun">🎯 ترفيه وأنشطة</button>
+    </div>
+  </section>
 
-<section class="section" style="padding-top:0">
- <div class="section-head">
-  <div>
-   <h2 id="resultTitle">تجارب ممكن تعجبك</h2>
-   <p id="resultCount">أفكار أولية لاكتشاف وقتك</p>
-  </div>
-  <span style="font-size:12px;color:#8793a4">WAIN PICKS</span>
- </div>
- <div class="results" id="results"></div>
-</section>
+  <section class="section" style="padding-top:0">
+    <div class="section-head">
+      <div><h2 id="resultTitle">أماكن حول الرياض</h2><p id="resultCount">بانتظار البحث عن الأماكن</p></div>
+      <span style="font-size:11px;color:#8793a4">OPEN DATA</span>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite">اضغط «ابحث عن أماكن» لعرض الأماكن المسجلة في OpenStreetMap حول وسط الرياض.</div>
+    <div class="results" id="results"></div>
+    <p class="attribution">بيانات الأماكن من <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"><strong>OpenStreetMap</strong></a>، وهي بيانات مجتمعية قد تكون بعض تفاصيلها ناقصة أو غير محدثة. الأسعار والتقييمات وساعات العمل لا تُعرض ما لم تتوفر من مصدر موثوق.</p>
+  </section>
 
-<section class="section" id="about">
- <div class="about">
-  <div>
-   <div class="eyebrow">DISCOVER MORE. WASTE LESS.</div>
-   <h2>مو لازم تحتار كل مرة.</h2>
-   <p>WAIN مشروع يهدف إلى تسهيل اكتشاف الأنشطة والتجارب المناسبة لوقتك وميزانيتك. نبدأ من الرياض، وطموحنا نوصل لكل مكان.</p>
-  </div>
-  <div class="about-mark">W.</div>
- </div>
-</section>
+  <section class="section" id="about">
+    <div class="about">
+      <div><div class="eyebrow">DISCOVER MORE. WASTE LESS.</div><h2>مو لازم تحتار كل مرة.</h2><p>WAIN يساعدك تكتشف أماكن جديدة. نبدأ بالرياض، ونعمل على توسيع التغطية مع الحفاظ على وضوح مصدر المعلومات.</p></div>
+      <div class="about-mark">W.</div>
+    </div>
+  </section>
 </main>
 
-<footer>
- <div class="container footer-inner">
-  <span class="logo">WAIN.</span>
-  <span>© 2026 WAIN. A discovery project.</span>
-  <span>Made with curiosity in Saudi Arabia.</span>
- </div>
-</footer>
-
-<div class="toast" id="toast"></div>
+<footer><div class="container footer-inner"><span class="logo">WAIN.</span><span>© 2026 WAIN. مشروع مستقل لا يتبع جهة حكومية.</span><span>Made with curiosity in Saudi Arabia.</span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const experiences = [
- {id:1,name:"جلسة قراءة",desc:"خصص وقتًا لنفسك مع كتابك المفضل.",price:0,time:1,mood:"calm",people:["solo"],icon:"📖",color:"blue",tag:"لحظات هادئة"},
- {id:2,name:"جلسة ألعاب",desc:"تحديات وألعاب ممتعة مع أصحابك.",price:0,time:2,mood:"fun",people:["friends"],icon:"🎮",color:"purple",tag:"وقت الأصدقاء"},
- {id:3,name:"استكشاف المدينة",desc:"اكتشف أماكن وأحياء ما سبق زرتها.",price:0,time:2,mood:"discover",people:["solo","friends","family"],icon:"🧭",color:"green",tag:"اكتشاف"},
- {id:4,name:"تجربة تصوير",desc:"خذ كاميرتك وابحث عن لقطات جديدة.",price:0,time:2,mood:"discover",people:["solo","friends"],icon:"📸",color:"orange",tag:"إبداع"},
- {id:5,name:"تحدي رياضي",desc:"جرّب نشاطًا رياضيًا يناسب مستواك.",price:30,time:1,mood:"active",people:["solo","friends"],icon:"🏃",color:"green",tag:"نشاط"},
- {id:6,name:"جلسة قهوة",desc:"وقت هادئ وحديث ممتع.",price:35,time:1,mood:"calm",people:["solo","friends"],icon:"☕",color:"orange",tag:"استرخاء"},
- {id:7,name:"ليلة ألعاب جماعية",desc:"نظّم تحديات ومسابقات بين الأصدقاء.",price:20,time:2,mood:"fun",people:["friends","family"],icon:"🏆",color:"pink",tag:"تحدي"},
- {id:8,name:"ورشة إبداعية",desc:"تعلم مهارة جديدة وجرّب شيئًا مختلفًا.",price:80,time:4,mood:"discover",people:["solo","friends"],icon:"🎨",color:"purple",tag:"تعلم"},
- {id:9,name:"نزهة عائلية",desc:"وقت جميل مع العائلة بعيدًا عن الروتين.",price:50,time:4,mood:"calm",people:["family"],icon:"🌳",color:"green",tag:"العائلة"},
- {id:10,name:"تجربة بولينج",desc:"اختبر مهارتك في تحدٍ ممتع.",price:100,time:2,mood:"active",people:["friends","family"],icon:"🎳",color:"blue",tag:"ترفيه"},
- {id:11,name:"رحلة مشي",desc:"استمتع بالحركة والهواء الطلق.",price:0,time:1,mood:"active",people:["solo","friends"],icon:"⛰️",color:"green",tag:"نشاط"},
- {id:12,name:"تجربة طبخ",desc:"حضّر وصفة جديدة وشاركها مع من تحب.",price:40,time:2,mood:"fun",people:["friends","family"],icon:"🍳",color:"orange",tag:"تجربة"}
-];
+(() => {
+  "use strict";
 
-let category="all";
-let favorites=JSON.parse(localStorage.getItem("wain-favorites")||"[]");
-const results=document.getElementById("results");
-const toast=document.getElementById("toast");
+  const DEFAULT_LOCATION = { lat: 24.7136, lon: 46.6753, label: "الرياض، السعودية" };
+  const SEARCH_RADIUS = 6000;
+  const OVERPASS_ENDPOINTS = [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter"
+  ];
+  const resultsEl = document.getElementById("results");
+  const statusEl = document.getElementById("status");
+  const countEl = document.getElementById("resultCount");
+  const titleEl = document.getElementById("resultTitle");
+  const searchInput = document.getElementById("searchInput");
+  const toastEl = document.getElementById("toast");
 
-function notify(message){
- toast.textContent=message;
- toast.classList.add("show");
- setTimeout(()=>toast.classList.remove("show"),2200);
-}
+  let currentLocation = { ...DEFAULT_LOCATION };
+  let currentCategory = "all";
+  let allPlaces = [];
+  let toastTimer = null;
+  let requestController = null;
 
-function render(items){
- results.innerHTML="";
- document.getElementById("resultCount").textContent=items.length+" تجارب مقترحة";
- if(!items.length){
-  results.innerHTML='<div class="empty"><b>✦</b>ما لقينا تجربة مطابقة.<br>جرّب توسّع اختياراتك.</div>';
-  return;
- }
- items.forEach(item=>{
-  const card=document.createElement("article");
-  card.className="card";
-  const image=document.createElement("div");
-  image.className="card-image "+item.color;
-  image.textContent=item.icon;
-  const tag=document.createElement("span");
-  tag.className="card-tag";
-  tag.textContent=item.tag;
-  const fav=document.createElement("button");
-  fav.className="favorite";
-  fav.textContent=favorites.includes(item.id)?"♥":"♡";
-  fav.setAttribute("aria-label","إضافة للمفضلة");
-  fav.onclick=()=>{
-   favorites=favorites.includes(item.id)?favorites.filter(x=>x!==item.id):[...favorites,item.id];
-   localStorage.setItem("wain-favorites",JSON.stringify(favorites));
-   fav.textContent=favorites.includes(item.id)?"♥":"♡";
-   notify(favorites.includes(item.id)?"أضيفت للمفضلة":"حذفت من المفضلة");
-  };
-  image.append(tag,fav);
-  const body=document.createElement("div");
-  body.className="card-body";
-  const title=document.createElement("h3");
-  title.textContent=item.name;
-  const desc=document.createElement("p");
-  desc.textContent=item.desc;
-  const foot=document.createElement("div");
-  foot.className="card-footer";
-  const price=document.createElement("strong");
-  price.textContent=item.price===0?"مجانية":item.price+" ريال";
-  const time=document.createElement("span");
-  time.textContent=item.time+" ساعة تقريبًا";
-  foot.append(price,time);
-  body.append(title,desc,foot);
-  card.append(image,body);
-  results.append(card);
- });
-}
-
-function search(){
- const budget=Number(document.getElementById("budget").value);
- const duration=Number(document.getElementById("duration").value);
- const mood=document.getElementById("mood").value;
- const people=document.getElementById("people").value;
- const found=experiences.filter(x=>
-  x.price<=budget &&
-  x.time<=duration &&
-  (mood==="all"||x.mood===mood) &&
-  (people==="all"||x.people.includes(people)) &&
-  (category==="all"||x.mood===category)
- );
- document.getElementById("resultTitle").textContent="نتائج بحثك";
- render(found);
- document.getElementById("resultTitle").scrollIntoView({behavior:"smooth",block:"center"});
-}
-
-document.getElementById("searchBtn").addEventListener("click",search);
-
-document.querySelectorAll(".chip").forEach(chip=>{
- chip.addEventListener("click",()=>{
-  document.querySelectorAll(".chip").forEach(c=>c.classList.remove("active"));
-  chip.classList.add("active");
-  category=chip.dataset.category;
-  document.getElementById("resultTitle").textContent=category==="all"?"تجارب ممكن تعجبك":"تجارب حسب اختيارك";
-  search();
- });
-});
-
-render(experiences);
-</script>
-  <!-- WAIN Location -->
-<section id="location-section" class="location-box">
-  <h2>اكتشف الأماكن حولك</h2>
-  <p id="location-status">حدد موقعك لنعرض لك الأماكن القريبة منك.</p>
-
-  <button id="location-button" type="button">
-    📍 حدد موقعي
-  </button>
-
-  <p id="location-city"></p>
-</section>
-
-<style>
-.location-box {
-  margin: 24px auto;
-  padding: 24px;
-  max-width: 700px;
-  text-align: center;
-  border-radius: 20px;
-  background: #f0f8ff;
-}
-#location-button {
-  padding: 13px 24px;
-  border: 0;
-  border-radius: 12px;
-  background: #168bd2;
-  color: white;
-  cursor: pointer;
-  font-size: 16px;
-}
-</style>
-
-<script>
-const locationButton = document.getElementById("location-button");
-const locationStatus = document.getElementById("location-status");
-const locationCity = document.getElementById("location-city");
-
-locationButton.addEventListener("click", () => {
-  if (!navigator.geolocation) {
-    locationStatus.textContent = "متصفحك لا يدعم تحديد الموقع.";
-    return;
+  function getFavorites() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem("wain-favorites") || "[]");
+      return Array.isArray(parsed) ? parsed.filter(x => typeof x === "string") : [];
+    } catch {
+      return [];
+    }
   }
 
-  locationStatus.textContent = "بانتظار إذنك لتحديد الموقع...";
+  let favorites = getFavorites();
 
-  navigator.geolocation.getCurrentPosition(
-    async (position) => {
-      const { latitude, longitude } = position.coords;
+  function notify(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+  }
 
-      locationStatus.textContent = "تم تحديد موقعك بنجاح!";
-      locationCity.textContent =
-        `إحداثيات موقعك: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
-    },
-    (error) => {
-      locationStatus.textContent =
-        error.code === 1
-          ? "رفضت إذن الموقع. تقدر تختار مدينتك يدويًا."
-          : "تعذر تحديد موقعك. حاول مرة ثانية.";
-    },
-    { enableHighAccuracy: true, timeout: 10000 }
-  );
-});
+  function setStatus(message) {
+    statusEl.textContent = message;
+  }
+
+  function classify(tags) {
+    const amenity = tags.amenity || "";
+    const tourism = tags.tourism || "";
+    const leisure = tags.leisure || "";
+    if (["cafe", "restaurant", "fast_food", "food_court", "ice_cream", "bar"].includes(amenity)) {
+      return { key: "food", label: "مقهى أو مطعم", icon: "☕", color: "orange" };
+    }
+    if (["park", "garden", "nature_reserve", "playground"].includes(leisure)) {
+      return { key: "nature", label: "حديقة أو طبيعة", icon: "🌳", color: "green" };
+    }
+    if (["museum", "gallery", "attraction", "artwork", "viewpoint", "zoo", "theme_park"].includes(tourism)) {
+      return { key: "culture", label: "ثقافة ومعالم", icon: "🏛️", color: "purple" };
+    }
+    if (["sports_centre", "stadium", "fitness_centre", "swimming_pool", " bowling_alley"].includes(leisure) ||
+        ["cinema", "theatre", "arts_centre", "community_centre"].includes(amenity) ||
+        ["attraction", "theme_park"].includes(leisure)) {
+      return { key: "fun", label: "ترفيه وأنشطة", icon: "🎯", color: "pink" };
+    }
+    if (tourism) return { key: "culture", label: "مكان سياحي", icon: "📍", color: "purple" };
+    if (leisure) return { key: "nature", label: "نشاط ترفيهي", icon: "✨", color: "green" };
+    return { key: "fun", label: "مكان للزيارة", icon: "📍", color: "blue" };
+  }
+
+  function getCoordinates(element) {
+    if (Number.isFinite(element.lat) && Number.isFinite(element.lon)) {
+      return { lat: element.lat, lon: element.lon };
+    }
+    if (element.center && Number.isFinite(element.center.lat) && Number.isFinite(element.center.lon)) {
+      return { lat: element.center.lat, lon: element.center.lon };
+    }
+    return null;
+  }
+
+  function buildQuery(lat, lon) {
+    const around = `(around:${SEARCH_RADIUS},${lat},${lon})`;
+    return `[out:json][timeout:25];
+(
+  nwr${around}["name"]["amenity"~"^(cafe|restaurant|fast_food|food_court|ice_cream|cinema|theatre|arts_centre|community_centre)$"];
+  nwr${around}["name"]["tourism"~"^(museum|gallery|attraction|artwork|viewpoint|zoo|theme_park)$"];
+  nwr${around}["name"]["leisure"~"^(park|garden|nature_reserve|playground|sports_centre|stadium|fitness_centre|swimming_pool)$"];
+);
+out center tags;`;
+  }
+
+  async function fetchPlaces() {
+    if (requestController) requestController.abort();
+    requestController = new AbortController();
+    const signal = requestController.signal;
+    resultsEl.replaceChildren();
+    countEl.textContent = "جارٍ البحث...";
+    setStatus("نبحث عن الأماكن المسجلة حول موقعك. قد يستغرق ذلك بضع ثوانٍ.");
+
+    const query = buildQuery(currentLocation.lat, currentLocation.lon);
+    let lastError = null;
+
+    for (const endpoint of OVERPASS_ENDPOINTS) {
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+          body: "data=" + encodeURIComponent(query),
+          signal
+        });
+        if (!response.ok) throw new Error("تعذر الاتصال بمصدر البيانات (" + response.status + ").");
+        const data = await response.json();
+        const seen = new Set();
+        allPlaces = (data.elements || []).map(element => {
+          const coords = getCoordinates(element);
+          if (!coords || !element.tags || !element.tags.name) return null;
+          const id = element.type + "/" + element.id;
+          if (seen.has(id)) return null;
+          seen.add(id);
+          const tags = element.tags;
+          const category = classify(tags);
+          return {
+            id, name: tags.name, lat: coords.lat, lon: coords.lon,
+            category, address: [tags["addr:street"], tags["addr:housenumber"], tags["addr:suburb"]].filter(Boolean).join("، "),
+            website: tags.website || tags["contact:website"] || "",
+            phone: tags.phone || tags["contact:phone"] || ""
+          };
+        }).filter(Boolean);
+
+        allPlaces.sort((a, b) => distanceKm(currentLocation.lat, currentLocation.lon, a.lat, a.lon) -
+                                  distanceKm(currentLocation.lat, currentLocation.lon, b.lat, b.lon));
+        renderPlaces();
+        setStatus(allPlaces.length
+          ? `عثرنا على ${allPlaces.length} مكانًا مسجلًا ضمن نطاق البحث. تحقق من تفاصيل المكان قبل التوجه إليه.`
+          : "لم نعثر على أماكن مطابقة في هذا النطاق. جرّب تغيير موقعك أو أعد المحاولة.");
+        return;
+      } catch (error) {
+        if (error.name === "AbortError") return;
+        lastError = error;
+      }
+    }
+
+    allPlaces = [];
+    renderPlaces();
+    countEl.textContent = "تعذر تحميل النتائج";
+    setStatus("تعذر الاتصال بخدمة بيانات OpenStreetMap حاليًا. قد تكون الخدمة مزدحمة؛ حاول بعد قليل. " +
+      (lastError && lastError.message ? lastError.message : ""));
+  }
+
+  function distanceKm(lat1, lon1, lat2, lon2) {
+    const rad = value => value * Math.PI / 180;
+    const dLat = rad(lat2 - lat1);
+    const dLon = rad(lon2 - lon1);
+    const a = Math.sin(dLat / 2) ** 2 +
+      Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function createPlaceCard(place) {
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const top = document.createElement("div");
+    top.className = "card-top " + place.category.color;
+    top.textContent = place.category.icon;
+
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = place.category.label;
+
+    const favorite = document.createElement("button");
+    favorite.className = "favorite";
+    favorite.type = "button";
+    favorite.textContent = favorites.includes(place.id) ? "♥" : "♡";
+    favorite.setAttribute("aria-label", favorites.includes(place.id) ? "إزالة من المفضلة" : "إضافة للمفضلة");
+    favorite.addEventListener("click", () => {
+      if (favorites.includes(place.id)) favorites = favorites.filter(id => id !== place.id);
+      else favorites.push(place.id);
+      try { localStorage.setItem("wain-favorites", JSON.stringify(favorites)); } catch {}
+      favorite.textContent = favorites.includes(place.id) ? "♥" : "♡";
+      favorite.setAttribute("aria-label", favorites.includes(place.id) ? "إزالة من المفضلة" : "إضافة للمفضلة");
+      notify(favorites.includes(place.id) ? "أضيف المكان للمفضلة" : "تمت إزالة المكان من المفضلة");
+    });
+    top.append(tag, favorite);
+
+    const body = document.createElement("div");
+    body.className = "card-body";
+    const name = document.createElement("h3");
+    name.textContent = place.name;
+    const description = document.createElement("p");
+    description.textContent = place.address || "تفاصيل العنوان غير متوفرة في بيانات الخريطة.";
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    const distance = distanceKm(currentLocation.lat, currentLocation.lon, place.lat, place.lon);
+    const distanceLabel = document.createElement("span");
+    distanceLabel.textContent = distance < 1 ? Math.round(distance * 1000) + " م تقريبًا" : distance.toFixed(1) + " كم تقريبًا";
+    const source = document.createElement("span");
+    source.textContent = "OpenStreetMap";
+    meta.append(distanceLabel, source);
+
+    const actions = document.createElement("div");
+    actions.className = "card-actions";
+    const mapLink = document.createElement("a");
+    mapLink.href = `https://www.openstreetmap.org/?mlat=${encodeURIComponent(place.lat)}&mlon=${encodeURIComponent(place.lon)}#map=17/${encodeURIComponent(place.lat)}/${encodeURIComponent(place.lon)}`;
+    mapLink.target = "_blank";
+    mapLink.rel = "noopener noreferrer";
+    mapLink.textContent = "عرض على الخريطة";
+    const googleLink = document.createElement("a");
+    googleLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.lat + "," + place.lon)}`;
+    googleLink.target = "_blank";
+    googleLink.rel = "noopener noreferrer";
+    googleLink.textContent = "اتجاهات";
+    actions.append(mapLink, googleLink);
+    body.append(name, description, meta, actions);
+    card.append(top, body);
+    return card;
+  }
+
+  function renderPlaces() {
+    const query = searchInput.value.trim().toLocaleLowerCase("ar");
+    const filtered = allPlaces.filter(place => {
+      const matchesCategory = currentCategory === "all" || place.category.key === currentCategory;
+      const matchesQuery = !query || place.name.toLocaleLowerCase("ar").includes(query) ||
+        place.address.toLocaleLowerCase("ar").includes(query);
+      return matchesCategory && matchesQuery;
+    });
+
+    resultsEl.replaceChildren();
+    countEl.textContent = `${filtered.length} مكان`;
+    titleEl.textContent = query ? "نتائج البحث" : "أماكن حولك";
+
+    if (!filtered.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      const symbol = document.createElement("b");
+      symbol.textContent = "✦";
+      const message = document.createElement("span");
+      message.textContent = allPlaces.length
+        ? "ما لقينا مكانًا يطابق بحثك. جرّب كلمة ثانية أو تصنيفًا مختلفًا."
+        : "ما فيه نتائج لعرضها حاليًا. اضغط زر البحث أو حاول مرة ثانية.";
+      empty.append(symbol, message);
+      resultsEl.append(empty);
+      return;
+    }
+    filtered.forEach(place => resultsEl.append(createPlaceCard(place)));
+  }
+
+  document.getElementById("searchBtn").addEventListener("click", fetchPlaces);
+  searchInput.addEventListener("input", renderPlaces);
+
+  document.querySelectorAll(".chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      document.querySelectorAll(".chip").forEach(item => item.classList.remove("active"));
+      chip.classList.add("active");
+      currentCategory = chip.dataset.category;
+      renderPlaces();
+    });
+  });
+
+  document.getElementById("locationBtn").addEventListener("click", () => {
+    if (!("geolocation" in navigator)) {
+      notify("متصفحك لا يدعم تحديد الموقع.");
+      return;
+    }
+    setStatus("بانتظار موافقتك على مشاركة الموقع...");
+    navigator.geolocation.getCurrentPosition(
+      position => {
+        currentLocation = {
+          lat: position.coords.latitude,
+          lon: position.coords.longitude,
+          label: "موقعك الحالي"
+        };
+        document.getElementById("cityLabel").textContent = "📍 موقعك الحالي";
+        document.getElementById("locationHint").textContent = "سيُستخدم موقعك الحالي للبحث عن الأماكن القريبة في هذه الجلسة فقط.";
+        fetchPlaces();
+      },
+      error => {
+        const message = error.code === 1
+          ? "لم تسمح بالوصول للموقع. تقدر تتابع البحث من الرياض."
+          : "تعذر تحديد موقعك. تأكد من إعدادات الموقع وحاول مرة ثانية.";
+        setStatus(message);
+      },
+      { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 }
+    );
+  });
+
+  document.getElementById("riyadhBtn").addEventListener("click", () => {
+    currentLocation = { ...DEFAULT_LOCATION };
+    document.getElementById("cityLabel").textContent = "📍 الرياض، السعودية";
+    document.getElementById("locationHint").textContent = "يبدأ البحث من وسط الرياض. تقدر تسمح بالوصول لموقعك لعرض الأماكن الأقرب لك.";
+    fetchPlaces();
+  });
+
+  // لا يُطلب الموقع تلقائيًا. البحث الافتراضي يبدأ من وسط الرياض فقط بعد ضغط المستخدم.
+})();
 </script>
 </body>
 </html>
