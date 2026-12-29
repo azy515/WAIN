@@ -1,0 +1,391 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f7f9fc">
+<title>WAIN — اكتشف وين تروح</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg:#f7f9fc;
+  --surface:#fff;
+  --ink:#101c2c;
+  --muted:#8793a4;
+  --blue:#57bce9;
+  --blue-dark:#168ec5;
+  --line:#e9eef4;
+  --radius:22px;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--ink);
+ font-family:"Thmanyah Sans","IBM Plex Sans Arabic",sans-serif;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+.container{max-width:1200px;margin:auto;padding:0 26px}
+header{
+ height:82px;background:#ffffffed;border-bottom:1px solid var(--line);
+ display:flex;align-items:center;position:sticky;top:0;z-index:10;
+ backdrop-filter:blur(15px)
+}
+.nav{display:flex;align-items:center;justify-content:space-between;width:100%}
+.logo{font-size:29px;font-weight:900;letter-spacing:3px;color:var(--blue-dark)}
+.logo span{color:var(--ink)}
+.navlinks{display:flex;gap:30px;color:#687589;font-size:14px}
+.navlinks a:hover{color:var(--blue-dark)}
+.location{border:1px solid var(--line);padding:10px 15px;border-radius:13px;font-size:13px;background:white}
+.hero{padding:75px 0 48px}
+.hero-inner{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:35px}
+.eyebrow{color:var(--blue-dark);font-size:13px;font-weight:700;letter-spacing:1px}
+h1{font-size:clamp(43px,6vw,70px);line-height:1.2;margin:17px 0}
+h1 span{color:var(--blue-dark)}
+.hero p{color:var(--muted);font-size:16px;line-height:2;max-width:490px}
+.hero-art{
+ min-height:280px;border-radius:30px;position:relative;overflow:hidden;
+ background:linear-gradient(145deg,#d8f3ff,#85d1f2 60%,#bceaff);
+ display:flex;align-items:center;justify-content:center;
+}
+.hero-art:before,.hero-art:after{
+ content:"";position:absolute;border:1px solid #ffffff75;border-radius:50%;
+ width:280px;height:280px;
+}
+.hero-art:after{width:400px;height:400px}
+.hero-icon{font-size:100px;z-index:1;filter:drop-shadow(0 15px 15px #278cb544)}
+.art-label{position:absolute;bottom:20px;right:22px;background:#ffffffc9;padding:10px 15px;border-radius:12px;font-size:12px;z-index:2}
+.search-panel{
+ background:white;border:1px solid var(--line);border-radius:24px;
+ padding:25px;box-shadow:0 12px 40px #172c4010;
+}
+.panel-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.panel-heading h2{font-size:19px;margin:0}
+.panel-heading small{color:var(--muted)}
+.filters{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.field label{font-size:12px;color:var(--muted);display:block;margin-bottom:9px}
+.field select{
+ width:100%;padding:14px 12px;border:1px solid var(--line);
+ background:#fafbfd;border-radius:13px;color:var(--ink);outline:none;
+}
+.field select:focus{border-color:var(--blue)}
+.primary{
+ border:0;background:var(--ink);color:white;border-radius:13px;
+ padding:14px 23px;font-weight:700;transition:.2s;
+}
+.primary:hover{background:var(--blue-dark);transform:translateY(-2px)}
+.search-button{width:100%;margin-top:18px}
+.section{padding:55px 0}
+.section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:23px}
+.section-head h2{font-size:25px;margin:0 0 7px}
+.section-head p{margin:0;color:var(--muted);font-size:13px}
+.categories{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px}
+.chip{
+ white-space:nowrap;padding:11px 19px;border-radius:30px;
+ background:white;border:1px solid var(--line);color:#657185;
+ font-size:13px;transition:.2s
+}
+.chip.active,.chip:hover{background:var(--ink);color:white;border-color:var(--ink)}
+.results{display:grid;grid-template-columns:repeat(3,1fr);gap:19px}
+.card{
+ background:white;border:1px solid var(--line);border-radius:21px;
+ overflow:hidden;transition:.25s;position:relative;
+}
+.card:hover{transform:translateY(-5px);box-shadow:0 15px 35px #172c4012}
+.card-image{
+ height:170px;display:flex;align-items:center;justify-content:center;
+ font-size:65px;position:relative;
+}
+.card-image.blue{background:linear-gradient(135deg,#dff5ff,#a5def5)}
+.card-image.purple{background:linear-gradient(135deg,#eee8ff,#cfc3f8)}
+.card-image.green{background:linear-gradient(135deg,#e1f5e8,#a6dfbd)}
+.card-image.orange{background:linear-gradient(135deg,#fff0dc,#f5c98f)}
+.card-image.pink{background:linear-gradient(135deg,#ffe8f0,#f3b8d0)}
+.card-image.gray{background:linear-gradient(135deg,#e8edf2,#c5d2df)}
+.card-tag{
+ position:absolute;top:13px;right:13px;background:#ffffffde;
+ padding:7px 11px;border-radius:9px;font-size:11px
+}
+.favorite{
+ position:absolute;left:13px;top:12px;width:35px;height:35px;
+ border:0;border-radius:50%;background:#ffffffdd;font-size:17px;
+}
+.card-body{padding:18px}
+.card-body h3{font-size:17px;margin:0 0 8px}
+.card-body p{font-size:12px;color:var(--muted);line-height:1.8;margin:0 0 16px}
+.card-footer{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.card-footer strong{color:var(--blue-dark)}
+.card-footer span{color:var(--muted)}
+.empty{
+ grid-column:1/-1;text-align:center;background:white;padding:50px;
+ border:1px solid var(--line);border-radius:20px;color:var(--muted)
+}
+.empty b{display:block;font-size:40px;margin-bottom:12px}
+.about{
+ background:var(--ink);color:white;border-radius:27px;padding:38px;
+ display:flex;justify-content:space-between;align-items:center;gap:20px
+}
+.about h2{font-size:27px;margin:0 0 10px}
+.about p{color:#b5c2d0;font-size:13px;line-height:2;max-width:550px}
+.about-mark{font-size:65px;color:var(--blue);font-weight:900}
+footer{padding:35px 0;color:var(--muted);font-size:12px}
+.footer-inner{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.toast{
+ position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);
+ background:var(--ink);color:white;padding:13px 22px;
+ border-radius:13px;opacity:0;pointer-events:none;transition:.25s;z-index:20
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:800px){
+ .hero-inner{grid-template-columns:1fr}
+ .hero-art{min-height:190px}
+ .filters{grid-template-columns:repeat(2,1fr)}
+ .results{grid-template-columns:repeat(2,1fr)}
+ .navlinks{display:none}
+}
+@media(max-width:520px){
+ .container{padding:0 17px}
+ .hero{padding-top:45px}
+ .filters{grid-template-columns:1fr 1fr}
+ .results{grid-template-columns:1fr}
+ .section{padding:38px 0}
+ .about{padding:25px}
+ .about-mark{display:none}
+ .location{font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="container nav">
+  <a class="logo" href="#">WAIN<span>.</span></a>
+  <nav class="navlinks">
+   <a href="#discover">اكتشف</a>
+   <a href="#categories">التصنيفات</a>
+   <a href="#about">عن وين</a>
+  </nav>
+  <div class="location">📍 الرياض، السعودية</div>
+ </div>
+</header>
+
+<main class="container">
+<section class="hero">
+ <div class="hero-inner">
+  <div>
+   <div class="eyebrow">YOUR NEXT EXPERIENCE STARTS HERE</div>
+   <h1>وقتك يستاهل<br><span>تجربة مختلفة.</span></h1>
+   <p>مو عارف وين تروح؟ خلّ WAIN يساعدك تكتشف تجارب تناسب وقتك وميزانيتك ومزاجك.</p>
+  </div>
+  <div class="hero-art">
+   <div class="hero-icon">✦</div>
+   <div class="art-label">اكتشف شيئًا جديدًا اليوم</div>
+  </div>
+ </div>
+</section>
+
+<section class="search-panel" id="discover">
+ <div class="panel-heading">
+  <h2>خلّنا نلقى لك تجربة</h2>
+  <small>خصص بحثك</small>
+ </div>
+ <div class="filters">
+  <div class="field">
+   <label for="budget">ميزانيتك</label>
+   <select id="budget">
+    <option value="0">مجانية</option>
+    <option value="50" selected>حتى ٥٠ ريال</option>
+    <option value="100">حتى ١٠٠ ريال</option>
+    <option value="300">حتى ٣٠٠ ريال</option>
+    <option value="999">بدون حدود</option>
+   </select>
+  </div>
+  <div class="field">
+   <label for="duration">الوقت المتاح</label>
+   <select id="duration">
+    <option value="1">ساعة</option>
+    <option value="2" selected>ساعتين</option>
+    <option value="4">٤ ساعات</option>
+    <option value="8">يوم كامل</option>
+   </select>
+  </div>
+  <div class="field">
+   <label for="mood">وش جوّك؟</label>
+   <select id="mood">
+    <option value="all">أي شيء</option>
+    <option value="calm">هدوء واسترخاء</option>
+    <option value="fun">وناسة وضحك</option>
+    <option value="active">حركة ومغامرة</option>
+    <option value="discover">اكتشاف وتجربة</option>
+   </select>
+  </div>
+  <div class="field">
+   <label for="people">مع مين؟</label>
+   <select id="people">
+    <option value="all">أي مجموعة</option>
+    <option value="solo">لحالي</option>
+    <option value="friends">الأصدقاء</option>
+    <option value="family">العائلة</option>
+   </select>
+  </div>
+ </div>
+ <button class="primary search-button" id="searchBtn">اكتشف تجربتي ←</button>
+</section>
+
+<section class="section" id="categories">
+ <div class="section-head">
+  <div>
+   <h2>اكتشف حسب مزاجك</h2>
+   <p>اختر نوع التجربة اللي تناسبك</p>
+  </div>
+ </div>
+ <div class="categories" id="chips">
+  <button class="chip active" data-category="all">الكل</button>
+  <button class="chip" data-category="calm">☁️ هدوء</button>
+  <button class="chip" data-category="fun">🎮 ترفيه</button>
+  <button class="chip" data-category="active">⚡ مغامرة</button>
+  <button class="chip" data-category="discover">✨ اكتشاف</button>
+ </div>
+</section>
+
+<section class="section" style="padding-top:0">
+ <div class="section-head">
+  <div>
+   <h2 id="resultTitle">تجارب ممكن تعجبك</h2>
+   <p id="resultCount">أفكار أولية لاكتشاف وقتك</p>
+  </div>
+  <span style="font-size:12px;color:#8793a4">WAIN PICKS</span>
+ </div>
+ <div class="results" id="results"></div>
+</section>
+
+<section class="section" id="about">
+ <div class="about">
+  <div>
+   <div class="eyebrow">DISCOVER MORE. WASTE LESS.</div>
+   <h2>مو لازم تحتار كل مرة.</h2>
+   <p>WAIN مشروع يهدف إلى تسهيل اكتشاف الأنشطة والتجارب المناسبة لوقتك وميزانيتك. نبدأ من الرياض، وطموحنا نوصل لكل مكان.</p>
+  </div>
+  <div class="about-mark">W.</div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="container footer-inner">
+  <span class="logo">WAIN.</span>
+  <span>© 2026 WAIN. A discovery project.</span>
+  <span>Made with curiosity in Saudi Arabia.</span>
+ </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const experiences = [
+ {id:1,name:"جلسة قراءة",desc:"خصص وقتًا لنفسك مع كتابك المفضل.",price:0,time:1,mood:"calm",people:["solo"],icon:"📖",color:"blue",tag:"لحظات هادئة"},
+ {id:2,name:"جلسة ألعاب",desc:"تحديات وألعاب ممتعة مع أصحابك.",price:0,time:2,mood:"fun",people:["friends"],icon:"🎮",color:"purple",tag:"وقت الأصدقاء"},
+ {id:3,name:"استكشاف المدينة",desc:"اكتشف أماكن وأحياء ما سبق زرتها.",price:0,time:2,mood:"discover",people:["solo","friends","family"],icon:"🧭",color:"green",tag:"اكتشاف"},
+ {id:4,name:"تجربة تصوير",desc:"خذ كاميرتك وابحث عن لقطات جديدة.",price:0,time:2,mood:"discover",people:["solo","friends"],icon:"📸",color:"orange",tag:"إبداع"},
+ {id:5,name:"تحدي رياضي",desc:"جرّب نشاطًا رياضيًا يناسب مستواك.",price:30,time:1,mood:"active",people:["solo","friends"],icon:"🏃",color:"green",tag:"نشاط"},
+ {id:6,name:"جلسة قهوة",desc:"وقت هادئ وحديث ممتع.",price:35,time:1,mood:"calm",people:["solo","friends"],icon:"☕",color:"orange",tag:"استرخاء"},
+ {id:7,name:"ليلة ألعاب جماعية",desc:"نظّم تحديات ومسابقات بين الأصدقاء.",price:20,time:2,mood:"fun",people:["friends","family"],icon:"🏆",color:"pink",tag:"تحدي"},
+ {id:8,name:"ورشة إبداعية",desc:"تعلم مهارة جديدة وجرّب شيئًا مختلفًا.",price:80,time:4,mood:"discover",people:["solo","friends"],icon:"🎨",color:"purple",tag:"تعلم"},
+ {id:9,name:"نزهة عائلية",desc:"وقت جميل مع العائلة بعيدًا عن الروتين.",price:50,time:4,mood:"calm",people:["family"],icon:"🌳",color:"green",tag:"العائلة"},
+ {id:10,name:"تجربة بولينج",desc:"اختبر مهارتك في تحدٍ ممتع.",price:100,time:2,mood:"active",people:["friends","family"],icon:"🎳",color:"blue",tag:"ترفيه"},
+ {id:11,name:"رحلة مشي",desc:"استمتع بالحركة والهواء الطلق.",price:0,time:1,mood:"active",people:["solo","friends"],icon:"⛰️",color:"green",tag:"نشاط"},
+ {id:12,name:"تجربة طبخ",desc:"حضّر وصفة جديدة وشاركها مع من تحب.",price:40,time:2,mood:"fun",people:["friends","family"],icon:"🍳",color:"orange",tag:"تجربة"}
+];
+
+let category="all";
+let favorites=JSON.parse(localStorage.getItem("wain-favorites")||"[]");
+const results=document.getElementById("results");
+const toast=document.getElementById("toast");
+
+function notify(message){
+ toast.textContent=message;
+ toast.classList.add("show");
+ setTimeout(()=>toast.classList.remove("show"),2200);
+}
+
+function render(items){
+ results.innerHTML="";
+ document.getElementById("resultCount").textContent=items.length+" تجارب مقترحة";
+ if(!items.length){
+  results.innerHTML='<div class="empty"><b>✦</b>ما لقينا تجربة مطابقة.<br>جرّب توسّع اختياراتك.</div>';
+  return;
+ }
+ items.forEach(item=>{
+  const card=document.createElement("article");
+  card.className="card";
+  const image=document.createElement("div");
+  image.className="card-image "+item.color;
+  image.textContent=item.icon;
+  const tag=document.createElement("span");
+  tag.className="card-tag";
+  tag.textContent=item.tag;
+  const fav=document.createElement("button");
+  fav.className="favorite";
+  fav.textContent=favorites.includes(item.id)?"♥":"♡";
+  fav.setAttribute("aria-label","إضافة للمفضلة");
+  fav.onclick=()=>{
+   favorites=favorites.includes(item.id)?favorites.filter(x=>x!==item.id):[...favorites,item.id];
+   localStorage.setItem("wain-favorites",JSON.stringify(favorites));
+   fav.textContent=favorites.includes(item.id)?"♥":"♡";
+   notify(favorites.includes(item.id)?"أضيفت للمفضلة":"حذفت من المفضلة");
+  };
+  image.append(tag,fav);
+  const body=document.createElement("div");
+  body.className="card-body";
+  const title=document.createElement("h3");
+  title.textContent=item.name;
+  const desc=document.createElement("p");
+  desc.textContent=item.desc;
+  const foot=document.createElement("div");
+  foot.className="card-footer";
+  const price=document.createElement("strong");
+  price.textContent=item.price===0?"مجانية":item.price+" ريال";
+  const time=document.createElement("span");
+  time.textContent=item.time+" ساعة تقريبًا";
+  foot.append(price,time);
+  body.append(title,desc,foot);
+  card.append(image,body);
+  results.append(card);
+ });
+}
+
+function search(){
+ const budget=Number(document.getElementById("budget").value);
+ const duration=Number(document.getElementById("duration").value);
+ const mood=document.getElementById("mood").value;
+ const people=document.getElementById("people").value;
+ const found=experiences.filter(x=>
+  x.price<=budget &&
+  x.time<=duration &&
+  (mood==="all"||x.mood===mood) &&
+  (people==="all"||x.people.includes(people)) &&
+  (category==="all"||x.mood===category)
+ );
+ document.getElementById("resultTitle").textContent="نتائج بحثك";
+ render(found);
+ document.getElementById("resultTitle").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+document.getElementById("searchBtn").addEventListener("click",search);
+
+document.querySelectorAll(".chip").forEach(chip=>{
+ chip.addEventListener("click",()=>{
+  document.querySelectorAll(".chip").forEach(c=>c.classList.remove("active"));
+  chip.classList.add("active");
+  category=chip.dataset.category;
+  document.getElementById("resultTitle").textContent=category==="all"?"تجارب ممكن تعجبك":"تجارب حسب اختيارك";
+  search();
+ });
+});
+
+render(experiences);
+</script>
+</body>
+</html>
