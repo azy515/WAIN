@@ -119,9 +119,25 @@
     .attribution{font-size:11px;color:var(--muted);line-height:1.8;margin-top:16px}
     .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,15px);background:var(--ink);color:white;padding:12px 19px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:calc(100% - 30px);text-align:center;font-size:13px}
     .toast.show{opacity:1;transform:translate(-50%,0)}
+    .auth-toggle{border:0;background:var(--ink);color:#fff;border-radius:12px;padding:10px 13px;font-weight:700;font-size:12px}
+    .modal-backdrop{position:fixed;inset:0;background:#101c2c99;display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+    .modal-backdrop.open{display:flex}
+    .modal{width:min(460px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:22px;padding:23px}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+    .modal-head h2{margin:0;font-size:21px}
+    .modal-close{border:0;background:#f0f4f8;border-radius:10px;width:36px;height:36px;font-size:20px}
+    .modal input,.modal textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;margin:6px 0 12px;background:#fbfcfe}
+    .modal textarea{min-height:88px;resize:vertical}
+    .modal label{font-size:13px;font-weight:600}
+    .modal-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:8px}
+    .stars{display:flex;gap:7px;margin:8px 0 14px}
+    .star{border:0;background:#f2f6f9;border-radius:9px;padding:8px 12px;font-size:22px;color:#d4a017}
+    .review-item{border-top:1px solid var(--line);padding:12px 0;font-size:13px;line-height:1.8}
+    .review-item small{color:var(--muted)}
+    .card-actions button{flex:1;border:1px solid var(--line);border-radius:10px;padding:9px;background:#fff;font-size:12px;font-weight:600}
     button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #80cdef;outline-offset:2px}
     @media(max-width:800px){.hero-inner{grid-template-columns:1fr}.hero-art{min-height:190px}.results{grid-template-columns:repeat(2,minmax(0,1fr))}.navlinks{display:none}}
-    @media(max-width:540px){.container{width:calc(100% - 30px)}.hero{padding-top:40px}.results{grid-template-columns:1fr}.search-row{flex-direction:column}.search-row .primary{width:100%}.section{padding:35px 0}.about{padding:24px}.about-mark{display:none}.city-label{font-size:11px}.section-head h2{font-size:21px}}
+    @media(max-width:540px){.container{width:calc(100% - 30px)}.hero{padding-top:40px}.results{grid-template-columns:1fr}.search-row{flex-direction:column}.search-row .primary{width:100%}.section{padding:35px 0}.about{padding:24px}.about-mark{display:none}.city-label{font-size:11px}.section-head h2{font-size:21px}.nav-actions{gap:6px}.auth-toggle,.favorites-toggle{padding:8px;font-size:10px}}
   </style>
 </head>
 <body>
@@ -132,6 +148,7 @@
       <a href="#discover">اكتشف</a><a href="#categories">التصنيفات</a><a href="#about">عن WAIN</a>
     </nav>
 <div class="nav-actions">
+  <button class="auth-toggle" id="authToggle" type="button">دخول / حساب جديد</button>
   <button class="favorites-toggle" id="favoritesToggle" type="button">
     ♡ مفضلتي <span id="favoritesCount">0</span>
   </button>
@@ -199,6 +216,32 @@
 <footer><div class="container footer-inner"><span class="logo">WAIN.</span><span>© 2026 WAIN. مشروع مستقل لا يتبع جهة حكومية.</span><span>Made with curiosity in Saudi Arabia.</span></div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal">
+      <div class="modal-head"><h2 id="authTitle">حساب WAIN</h2><button class="modal-close" type="button" data-close="authModal" aria-label="إغلاق">×</button></div>
+      <div id="authForm">
+        <label for="authUsername">اسم المستخدم (3 إلى 24 حرفًا)</label><input id="authUsername" autocomplete="username" maxlength="24" placeholder="مثال: sa3d_1">
+        <label for="authEmail">البريد الإلكتروني</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com">
+        <label for="authPassword">كلمة المرور</label><input id="authPassword" type="password" autocomplete="new-password" minlength="8" placeholder="8 أحرف على الأقل">
+        <div class="modal-actions"><button class="primary" id="signInBtn" type="button">تسجيل الدخول</button><button class="secondary" id="signUpBtn" type="button">إنشاء حساب</button></div>
+        <p class="hint">اسم المستخدم فريد. قد تحتاج تأكيد بريدك الإلكتروني قبل تسجيل الدخول.</p>
+      </div>
+      <div id="accountInfo" hidden><p id="accountGreeting"></p><div class="modal-actions"><button class="secondary" id="signOutBtn" type="button">تسجيل الخروج</button></div></div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="reviewModal" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+    <div class="modal">
+      <div class="modal-head"><h2 id="reviewTitle">تقييم المكان</h2><button class="modal-close" type="button" data-close="reviewModal" aria-label="إغلاق">×</button></div>
+      <p id="reviewPlaceName"></p>
+      <label>تقييمك من خمس نجوم</label>
+      <div class="stars"><button class="star" type="button" data-rating="1">★</button><button class="star" type="button" data-rating="2">★</button><button class="star" type="button" data-rating="3">★</button><button class="star" type="button" data-rating="4">★</button><button class="star" type="button" data-rating="5">★</button></div>
+      <label for="reviewComment">اكتب تجربتك (اختياري)</label><textarea id="reviewComment" maxlength="1000" placeholder="وش رأيك بالمكان؟"></textarea>
+      <button class="primary" id="saveReviewBtn" type="button">حفظ التقييم</button>
+      <h3>تقييمات الزوار</h3><div id="reviewsList"><p class="hint">جاري تحميل التقييمات...</p></div>
+    </div>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {
   "use strict";
@@ -221,6 +264,15 @@
   let allPlaces = [];
   let toastTimer = null;
   let requestController = null;
+
+  const SUPABASE_URL = "https://lmjnvwyxmugxywtraaqk.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Mx5c-pMfenY3nU7J1r8wzQ_yZCqjw-Q";
+  const supabase = window.supabase?.createClient
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+    : null;
+  let currentUser = null;
+  let activeReviewPlace = null;
+  let selectedRating = 5;
 
   function getFavorites() {
     try {
@@ -379,15 +431,20 @@ out center tags;`;
     favorite.type = "button";
     favorite.textContent = favorites.includes(place.id) ? "♥" : "♡";
     favorite.setAttribute("aria-label", favorites.includes(place.id) ? "إزالة من المفضلة" : "إضافة للمفضلة");
-    favorite.addEventListener("click", () => {
-      if (favorites.includes(place.id)) favorites = favorites.filter(id => id !== place.id);
-      else favorites.push(place.id);
+    favorite.addEventListener("click", async () => {
+      const wasSaved = favorites.includes(place.id);
+      if (currentUser && supabase) {
+        const result = wasSaved
+          ? await supabase.from("favorites").delete().eq("user_id", currentUser.id).eq("place_id", place.id)
+          : await supabase.from("favorites").insert({ user_id: currentUser.id, place_id: place.id });
+        if (result.error) { notify("تعذر تحديث المفضلة: " + result.error.message); return; }
+      }
+      favorites = wasSaved ? favorites.filter(id => id !== place.id) : [...favorites, place.id];
       try { localStorage.setItem("wain-favorites", JSON.stringify(favorites)); } catch {}
-      favorite.textContent = favorites.includes(place.id) ? "♥" : "♡";
-      favorite.setAttribute("aria-label", favorites.includes(place.id) ? "إزالة من المفضلة" : "إضافة للمفضلة");
-updateFavoritesCount();
-notify(favorites.includes(place.id) ? "أضيف المكان للمفضلة" : "تمت إزالة المكان من المفضلة");
-renderPlaces();    });
+      updateFavoritesCount();
+      renderPlaces();
+      notify(wasSaved ? "تمت إزالة المكان من المفضلة" : (currentUser ? "أضيف إلى مفضلتك المرتبطة بحسابك" : "حُفظ على هذا الجهاز فقط"));
+    });
     top.append(tag, favorite);
 
     const body = document.createElement("div");
@@ -407,6 +464,10 @@ renderPlaces();    });
 
     const actions = document.createElement("div");
     actions.className = "card-actions";
+    const reviewButton = document.createElement("button");
+    reviewButton.type = "button";
+    reviewButton.textContent = "التقييمات";
+    reviewButton.addEventListener("click", () => openReview(place));
     const mapLink = document.createElement("a");
     mapLink.href = `https://www.openstreetmap.org/?mlat=${encodeURIComponent(place.lat)}&mlon=${encodeURIComponent(place.lon)}#map=17/${encodeURIComponent(place.lat)}/${encodeURIComponent(place.lon)}`;
     mapLink.target = "_blank";
@@ -417,7 +478,7 @@ renderPlaces();    });
     googleLink.target = "_blank";
     googleLink.rel = "noopener noreferrer";
     googleLink.textContent = "اتجاهات";
-    actions.append(mapLink, googleLink);
+    actions.append(reviewButton, mapLink, googleLink);
     body.append(name, description, meta, actions);
     card.append(top, body);
     return card;
@@ -451,6 +512,157 @@ renderPlaces();    });
     }
     filtered.forEach(place => resultsEl.append(createPlaceCard(place)));
   }
+
+
+  function openModal(id) { document.getElementById(id).classList.add("open"); }
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+  document.querySelectorAll("[data-close]").forEach(button =>
+    button.addEventListener("click", () => closeModal(button.dataset.close))
+  );
+  document.querySelectorAll(".modal-backdrop").forEach(backdrop =>
+    backdrop.addEventListener("click", event => { if (event.target === backdrop) backdrop.classList.remove("open"); })
+  );
+
+  function updateAccountUI() {
+    document.getElementById("authForm").hidden = !!currentUser;
+    document.getElementById("accountInfo").hidden = !currentUser;
+    document.getElementById("authToggle").textContent = currentUser ? "حسابي" : "دخول / حساب جديد";
+    if (currentUser) {
+      const { data: profileData } = { data: { profile: null } };
+      document.getElementById("accountGreeting").textContent =
+        "أهلًا بك في WAIN، " + (currentUser.user_metadata?.username || currentUser.email || "مستخدمنا");
+    }
+  }
+
+  async function loadCloudFavorites() {
+    if (!currentUser || !supabase) return;
+    const { data, error } = await supabase.from("favorites").select("place_id").eq("user_id", currentUser.id);
+    if (error) { notify("تعذر تحميل المفضلة من الحساب."); return; }
+    favorites = (data || []).map(row => row.place_id);
+    try { localStorage.setItem("wain-favorites", JSON.stringify(favorites)); } catch {}
+    updateFavoritesCount();
+    renderPlaces();
+  }
+
+  async function initSupabaseAuth() {
+    if (!supabase) {
+      notify("تعذر تحميل خدمة الحسابات. حدّث الصفحة وحاول مرة ثانية.");
+      return;
+    }
+    const { data, error } = await supabase.auth.getSession();
+    if (error) notify("تعذر التحقق من جلسة الدخول.");
+    currentUser = data?.session?.user || null;
+    updateAccountUI();
+    if (currentUser) await loadCloudFavorites();
+    supabase.auth.onAuthStateChange((_event, session) => {
+      currentUser = session?.user || null;
+      updateAccountUI();
+      if (currentUser) setTimeout(loadCloudFavorites, 0);
+      else { favorites = getFavorites(); updateFavoritesCount(); renderPlaces(); }
+    });
+  }
+
+  document.getElementById("authToggle").addEventListener("click", () => openModal("authModal"));
+  document.getElementById("signUpBtn").addEventListener("click", async () => {
+    const username = document.getElementById("authUsername").value.trim().toLowerCase();
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value;
+    if (!/^[a-z0-9_]{3,24}$/.test(username)) return notify("اسم المستخدم: 3 إلى 24 حرفًا إنجليزيًا أو رقمًا أو _.");
+    if (!email || password.length < 8) return notify("أدخل بريدًا صحيحًا وكلمة مرور من 8 أحرف على الأقل.");
+    const { data, error } = await supabase.auth.signUp({
+      email, password, options: { data: { username, display_name: username } }
+    });
+    if (error) {
+      if (/duplicate key|unique constraint|profiles_username/i.test(error.message)) return notify("اسم المستخدم محجوز. اختر اسمًا آخر.");
+      return notify(error.message);
+    }
+    if (data.session) {
+      notify("تم إنشاء حسابك وتسجيل الدخول.");
+      closeModal("authModal");
+    } else {
+      notify("تم إنشاء الحساب. افتح رسالة التأكيد في بريدك ثم سجّل الدخول.");
+    }
+  });
+  document.getElementById("signInBtn").addEventListener("click", async () => {
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value;
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) return notify(error.message);
+    notify("تم تسجيل الدخول.");
+    closeModal("authModal");
+  });
+  document.getElementById("signOutBtn").addEventListener("click", async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) return notify(error.message);
+    closeModal("authModal");
+    notify("تم تسجيل الخروج.");
+  });
+
+  async function openReview(place) {
+    if (!currentUser) {
+      notify("سجّل الدخول أولًا حتى تقدر تقيّم المكان.");
+      openModal("authModal");
+      return;
+    }
+    activeReviewPlace = place;
+    selectedRating = 5;
+    document.getElementById("reviewPlaceName").textContent = place.name;
+    document.getElementById("reviewComment").value = "";
+    updateStarButtons();
+    openModal("reviewModal");
+    const list = document.getElementById("reviewsList");
+    list.textContent = "جاري تحميل التقييمات...";
+    const { data, error } = await supabase.from("reviews")
+      .select("rating,comment,created_at").eq("place_id", place.id).order("created_at", { ascending: false });
+    if (error) { list.textContent = "تعذر تحميل التقييمات حاليًا."; return; }
+    list.replaceChildren();
+    if (!data.length) { list.textContent = "لا توجد تقييمات لهذا المكان حتى الآن."; return; }
+    const avg = data.reduce((sum, item) => sum + item.rating, 0) / data.length;
+    const summary = document.createElement("p");
+    summary.textContent = "⭐ " + avg.toFixed(1) + " من 5 · " + data.length + " تقييم";
+    list.append(summary);
+    data.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "review-item";
+      const stars = document.createElement("strong");
+      stars.textContent = "★".repeat(item.rating) + "☆".repeat(5 - item.rating);
+      const comment = document.createElement("p");
+      comment.textContent = item.comment || "تم التقييم دون تعليق.";
+      const date = document.createElement("small");
+      date.textContent = new Date(item.created_at).toLocaleDateString("ar-SA");
+      row.append(stars, comment, date);
+      list.append(row);
+    });
+    const { data: ownReview } = await supabase.from("reviews").select("rating,comment")
+      .eq("place_id", place.id).eq("user_id", currentUser.id).maybeSingle();
+    if (ownReview) {
+      selectedRating = ownReview.rating;
+      document.getElementById("reviewComment").value = ownReview.comment || "";
+      updateStarButtons();
+    }
+  }
+
+  function updateStarButtons() {
+    document.querySelectorAll(".star").forEach(button => {
+      button.style.background = Number(button.dataset.rating) <= selectedRating ? "#fff1c2" : "#f2f6f9";
+    });
+  }
+  document.querySelectorAll(".star").forEach(button => button.addEventListener("click", () => {
+    selectedRating = Number(button.dataset.rating);
+    updateStarButtons();
+  }));
+  document.getElementById("saveReviewBtn").addEventListener("click", async () => {
+    if (!currentUser || !activeReviewPlace) return notify("سجّل الدخول أولًا.");
+    const comment = document.getElementById("reviewComment").value.trim();
+    const { error } = await supabase.from("reviews").upsert({
+      user_id: currentUser.id, place_id: activeReviewPlace.id, rating: selectedRating, comment
+    }, { onConflict: "user_id,place_id" });
+    if (error) return notify("تعذر حفظ التقييم: " + error.message);
+    notify("تم حفظ تقييمك.");
+    await openReview(activeReviewPlace);
+  });
+
+  initSupabaseAuth();
 
   document.getElementById("searchBtn").addEventListener("click", fetchPlaces);
   document.getElementById("favoritesToggle").addEventListener("click", () => {
