@@ -89,9 +89,50 @@ function classify(t){if(t.amenity&&/^(cafe|restaurant|fast_food|food_court|ice_c
 function coordsOf(e){if(e.lat&&e.lon)return{lat:e.lat,lon:e.lon};if(e.center)return{lat:e.center.lat,lon:e.center.lon};return null}
 function distanceKm(a,b,c,d){const r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b),v=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 6371*2*Math.atan2(Math.sqrt(v),Math.sqrt(1-v))}
 function buildQuery(lat,lon){const a="(around:"+RADIUS+","+lat+","+lon+")";return '[out:json][timeout:25];(nwr'+a+'["name"]["amenity"~"^(cafe|restaurant|fast_food|food_court|ice_cream|cinema|theatre|arts_centre|community_centre)$"];nwr'+a+'["name"]["tourism"~"^(museum|gallery|attraction|artwork|viewpoint|zoo|theme_park)$"];nwr'+a+'["name"]["leisure"~"^(park|garden|nature_reserve|playground|sports_centre|stadium|fitness_centre|swimming_pool)$"];);out center tags;'}
-async function fetchPlaces(){const searchButton=$("searchBtn");searchButton.classList.add("searching");searchButton.setAttribute("aria-busy","true");if(requestController)requestController.abort();requestController=new AbortController();const signal=requestController.signal;resultsEl.replaceChildren();for(let i=0;i<3;i++)resultsEl.append(make("div","skeleton"));$("resultCount").textContent="جارٍ البحث...";setStatus("نبحث عن الأماكن القريبة. قد يستغرق ذلك بضع ثوانٍ.");let lastError;
-try{for(const endpoint of ENDPOINTS){try{const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(buildQuery(currentLocation.lat,currentLocation.lon)),signal});if(!res.ok)throw Error("تعذر الاتصال بمصدر البيانات ("+res.status+")");const json=await res.json(),seen=new Set();allPlaces=(json.elements||[]).map(e=>{const c=coordsOf(e),t=e.tags||{},id=e.type+"/"+e.id;if(!c||!t.name||seen.has(id))return null;seen.add(id);return{id,name:t.name,lat:c.lat,lon:c.lon,category:classify(t),address:[t["addr:street"],t["addr:housenumber"],t["addr:suburb"]].filter(Boolean).join("، "),website:t.website||t["contact:website"]||"",phone:t.phone||t["contact:phone"]||""}}).filter(Boolean);allPlaces.sort((a,b)=>distanceKm(currentLocation.lat,currentLocation.lon,a.lat,a.lon)-distanceKm(currentLocation.lat,currentLocation.lon,b.lat,b.lon));renderPlaces();setStatus(allPlaces.length?"عثرنا على "+allPlaces.length+" مكانًا مسجلًا ضمن نطاق البحث. تحقق من التفاصيل قبل الزيارة.":"ما لقينا أماكن مسجلة في هذا النطاق. جرّب موقعًا آخر.");return}catch(e){if(e.name==="AbortError")return;lastError=e}}
-allPlaces=[];renderPlaces();$("resultCount").textContent="تعذر تحميل النتائج";setStatus("تعذر الاتصال بخدمة الأماكن حاليًا. حاول مرة ثانية بعد قليل. "+(lastError?.message||""))}finally{if(!signal.aborted){searchButton.classList.remove("searching");searchButton.removeAttribute("aria-busy")}}}
+async function fetchPlaces(){
+ const searchButton=$("searchBtn");
+ searchButton.classList.add("searching");searchButton.setAttribute("aria-busy","true");
+ if(requestController)requestController.abort();
+ requestController=new AbortController();const signal=requestController.signal;
+ resultsEl.replaceChildren();for(let i=0;i<3;i++)resultsEl.append(make("div","skeleton"));
+ $("resultCount").textContent="جارٍ البحث...";setStatus("نبحث عن الأماكن حولك، وقد يستغرق التحميل لحظات.");
+ const query=buildQuery(currentLocation.lat,currentLocation.lon);let lastError=null,loaded=false;
+ try{
+  for(const endpoint of ENDPOINTS){
+   if(signal.aborted)return;
+   try{
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),28000);
+    const abortParent=()=>controller.abort();signal.addEventListener("abort",abortParent,{once:true});
+    let response;
+    try{
+     response=await fetch(endpoint+"?data="+encodeURIComponent(query),{method:"GET",headers:{Accept:"application/json"},signal:controller.signal,cache:"no-store"});
+     if(!response.ok)throw new Error("HTTP "+response.status);
+    }finally{clearTimeout(timeout);signal.removeEventListener("abort",abortParent)}
+    const json=await response.json();
+    if(!Array.isArray(json.elements))throw new Error("استجابة غير مفهومة من مصدر الأماكن");
+    const seen=new Set();
+    allPlaces=json.elements.map(e=>{
+     const coords=coordsOf(e),tags=e.tags||{},id=e.type+"/"+e.id;
+     if(!coords||!tags.name||seen.has(id))return null;
+     seen.add(id);
+     return{id,name:tags.name,lat:coords.lat,lon:coords.lon,category:classify(tags),address:[tags["addr:street"],tags["addr:housenumber"],tags["addr:suburb"],tags["addr:city"]].filter(Boolean).join("، "),website:tags.website||tags["contact:website"]||"",phone:tags.phone||tags["contact:phone"]||""};
+    }).filter(Boolean);
+    allPlaces.sort((a,b)=>distanceKm(currentLocation.lat,currentLocation.lon,a.lat,a.lon)-distanceKm(currentLocation.lat,currentLocation.lon,b.lat,b.lon));
+    loaded=true;break;
+   }catch(error){if(error.name==="AbortError"&&signal.aborted)return;lastError=error}
+  }
+  if(!loaded){
+   allPlaces=[];renderPlaces();$("resultCount").textContent="تعذر تحميل الأماكن";
+   setStatus("مصدر الأماكن لا يستجيب الآن. قد تكون الخدمة مزدحمة؛ اضغط «اكتشف الأماكن» للمحاولة مجددًا. "+(lastError?.message||""));
+   return;
+  }
+  renderPlaces();
+  setStatus(allPlaces.length?"تم تحميل "+allPlaces.length+" مكانًا من OpenStreetMap.":"ما لقينا أماكن مسجلة في نطاق 6 كم. جرّب تحديد موقعك أو العودة للرياض.");
+ }finally{
+  if(!signal.aborted){searchButton.classList.remove("searching");searchButton.removeAttribute("aria-busy")}
+ }
+}
 function make(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
 function saveLocalFavorites(){try{localStorage.setItem("wain-favorites",JSON.stringify(favorites))}catch{}updateFavoritesCount()}
 async function toggleFavorite(place){const saved=favorites.includes(place.id);if(currentUser&&supabase){const q=saved?supabase.from("favorites").delete().eq("user_id",currentUser.id).eq("place_id",place.id):supabase.from("favorites").insert({user_id:currentUser.id,place_id:place.id});const {error}=await q;if(error){notify("تعذر تحديث المفضلة: "+error.message);return}}favorites=saved?favorites.filter(x=>x!==place.id):[...favorites,place.id];saveLocalFavorites();renderPlaces();notify(saved?"تمت إزالة المكان من المفضلة":currentUser?"أضيف إلى مفضلتك":"حُفظ على هذا الجهاز فقط")}
@@ -116,7 +157,9 @@ document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{do
 
 $("locationBtn").addEventListener("click",()=>{if(!navigator.geolocation)return notify("متصفحك لا يدعم تحديد الموقع.");setStatus("بانتظار موافقتك على مشاركة الموقع...");navigator.geolocation.getCurrentPosition(pos=>{currentLocation={lat:pos.coords.latitude,lon:pos.coords.longitude,label:"موقعك الحالي"};$("cityLabel").textContent="📍 موقعك الحالي";$("locationHint").textContent="يُستخدم موقعك للبحث في هذه الجلسة فقط.";fetchPlaces()},err=>setStatus(err.code===1?"ما وافقت على مشاركة الموقع. تقدر تبحث من الرياض.":"تعذر تحديد موقعك. حاول مرة ثانية."),{enableHighAccuracy:false,timeout:12000,maximumAge:60000})});
 $("riyadhBtn").addEventListener("click",()=>{currentLocation={...DEFAULT_LOCATION};$("cityLabel").textContent="📍 الرياض، السعودية";$("locationHint").textContent="البحث يبدأ من وسط الرياض. موقعك لا يُستخدم إلا بموافقتك.";fetchPlaces()});
-updateFavoritesCount();initAuth();
+updateFavoritesCount();
+initAuth();
+fetchPlaces();
 })();
 </script>
 </body></html>
