@@ -6,6 +6,38 @@
   <meta name="theme-color" content="#f7f9fc">
   <meta name="description" content="WAIN يساعدك تكتشف الأماكن والتجارب القريبة منك.">
   <title>WAIN — اكتشف وين تروح</title>
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.favorites-toggle {
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 9px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: .2s;
+}
+
+.favorites-toggle:hover {
+  border-color: var(--blue-dark);
+  color: var(--blue-dark);
+}
+
+.favorites-toggle span {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: #e8f7ff;
+  color: var(--blue-dark);
+}
   <style>
     @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
     :root{--bg:#f7f9fc;--surface:#fff;--ink:#101c2c;--muted:#78869a;--blue:#57bce9;--blue-dark:#168ec5;--line:#e8eef4;--radius:22px}
@@ -98,7 +130,12 @@
     <nav class="navlinks" aria-label="القائمة الرئيسية">
       <a href="#discover">اكتشف</a><a href="#categories">التصنيفات</a><a href="#about">عن WAIN</a>
     </nav>
-    <div class="city-label" id="cityLabel">📍 الرياض، السعودية</div>
+<div class="nav-actions">
+  <button class="favorites-toggle" id="favoritesToggle" type="button">
+    ♡ مفضلتي <span id="favoritesCount">0</span>
+  </button>
+  <div class="city-label" id="cityLabel">📍 الرياض، السعودية</div>
+</div>
   </div>
 </header>
 
@@ -194,7 +231,14 @@
   }
 
   let favorites = getFavorites();
+  function updateFavoritesCount() {
+  const count = document.getElementById("favoritesCount");
+  if (count) count.textContent = favorites.length;
+}
 
+updateFavoritesCount();
+
+let showingFavorites = false;
   function notify(message) {
     toastEl.textContent = message;
     toastEl.classList.add("show");
@@ -340,8 +384,9 @@ out center tags;`;
       try { localStorage.setItem("wain-favorites", JSON.stringify(favorites)); } catch {}
       favorite.textContent = favorites.includes(place.id) ? "♥" : "♡";
       favorite.setAttribute("aria-label", favorites.includes(place.id) ? "إزالة من المفضلة" : "إضافة للمفضلة");
-      notify(favorites.includes(place.id) ? "أضيف المكان للمفضلة" : "تمت إزالة المكان من المفضلة");
-    });
+updateFavoritesCount();
+notify(favorites.includes(place.id) ? "أضيف المكان للمفضلة" : "تمت إزالة المكان من المفضلة");
+renderPlaces();    });
     top.append(tag, favorite);
 
     const body = document.createElement("div");
@@ -377,13 +422,54 @@ out center tags;`;
     return card;
   }
 
-  function renderPlaces() {
-    const query = searchInput.value.trim().toLocaleLowerCase("ar");
-    const filtered = allPlaces.filter(place => {
-      const matchesCategory = currentCategory === "all" || place.category.key === currentCategory;
-      const matchesQuery = !query || place.name.toLocaleLowerCase("ar").includes(query) ||
-        place.address.toLocaleLowerCase("ar").includes(query);
-      return matchesCategory && matchesQuery;
+  function renderPlaces() {function renderPlaces() {
+  const query = searchInput.value.trim().toLocaleLowerCase("ar");
+
+  const filtered = allPlaces.filter(place => {
+    const matchesCategory =
+      currentCategory === "all" || place.category.key === currentCategory;
+
+    const matchesQuery =
+      !query ||
+      place.name.toLocaleLowerCase("ar").includes(query) ||
+      place.address.toLocaleLowerCase("ar").includes(query);
+
+    const matchesFavorites =
+      !showingFavorites || favorites.includes(place.id);
+
+    return matchesCategory && matchesQuery && matchesFavorites;
+  });
+
+  resultsEl.replaceChildren();
+  countEl.textContent = `${filtered.length} مكان`;
+
+  titleEl.textContent = showingFavorites
+    ? "أماكنك المفضلة"
+    : query ? "نتائج البحث" : "أماكن حولك";
+
+  if (!filtered.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+
+    const symbol = document.createElement("b");
+    symbol.textContent = "♡";
+
+    const message = document.createElement("span");
+    message.textContent = showingFavorites
+      ? "ما حفظت أي مكان في المفضلة حتى الآن."
+      : allPlaces.length
+        ? "ما لقينا مكانًا يطابق بحثك."
+        : "ما فيه نتائج لعرضها حاليًا. حاول البحث مرة ثانية.";
+
+    empty.append(symbol, message);
+    resultsEl.append(empty);
+    return;
+  }
+
+  filtered.forEach(place => {
+    resultsEl.append(createPlaceCard(place));
+  });
+}
     });
 
     resultsEl.replaceChildren();
@@ -407,6 +493,18 @@ out center tags;`;
   }
 
   document.getElementById("searchBtn").addEventListener("click", fetchPlaces);
+  document.getElementById("favoritesToggle").addEventListener("click", () => {
+  showingFavorites = !showingFavorites;
+
+  const button = document.getElementById("favoritesToggle");
+  button.classList.toggle("active", showingFavorites);
+
+  button.firstChild.textContent = showingFavorites
+    ? "عرض الكل "
+    : "♡ مفضلتي ";
+
+  renderPlaces();
+});
   searchInput.addEventListener("input", renderPlaces);
 
   document.querySelectorAll(".chip").forEach(chip => {
