@@ -29,3 +29,11 @@ grant execute on function public.wain_respond_trip_by_invite(text,text) to authe
 grant execute on function public.wain_list_notifications() to authenticated;
 grant execute on function public.wain_mark_notification_read(uuid) to authenticated;
 notify pgrst,'reload schema';
+
+-- Pin SECURITY DEFINER function search paths to the empty path.
+alter function public.wain_create_pot(text,text,numeric,timestamptz) set search_path='';
+alter function public.wain_list_pots() set search_path='';
+alter function public.wain_confirm_pot_payment(uuid) set search_path='';
+alter function public.wain_create_trip(text,timestamptz,text) set search_path='';
+alter function public.wain_create_trip_v2(text,timestamptz,text,text) set search_path='';
+alter function public.wain_list_trips() set search_path='';
