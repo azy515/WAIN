@@ -48,7 +48,26 @@ header{height:74px;position:sticky;top:0;z-index:40;background:#ffffffdf;backdro
 #wtContent button:first-of-type{border-color:transparent;background:linear-gradient(135deg,#39b5e9,#1686bb);color:#fff;text-align:center;box-shadow:0 8px 20px #1686bb25}
 @media(max-width:560px){.wain-tools{width:calc(100% - 18px);justify-content:space-between;gap:2px;padding:6px;bottom:10px}.wain-tools button{padding:7px 8px;font-size:10px;min-height:45px}.wain-tools button span{font-size:16px}.wain-tools .tool-create{padding-inline:11px}.wain-panel{padding:12px}.wain-panel .wt-dialog{padding:25px 19px}}
 @media(prefers-reduced-motion:reduce){.wain-panel .wt-dialog{animation:none}}
-@media(max-width:620px){.wain-tools{width:calc(100% - 12px);justify-content:space-between;gap:2px;padding:5px}.wain-tools button{flex:1;min-width:0;padding:7px 3px;font-size:10px;gap:3px}.wain-tools button span{font-size:15px}.wain-tools .tool-create{padding-inline:5px}}</style>
+@media(max-width:620px){.wain-tools{width:calc(100% - 12px);justify-content:space-between;gap:2px;padding:5px}.wain-tools button{flex:1;min-width:0;padding:7px 3px;font-size:10px;gap:3px}.wain-tools button span{font-size:15px}.wain-tools .tool-create{padding-inline:5px}}
+/* Homepage adhkar list and prayer-only live stream */
+.adhkar-section{padding:28px 0 42px}
+.adhkar-panel{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+.adhkar-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.adhkar-group{border:1px solid #e4eff6;border-radius:16px;padding:16px;background:linear-gradient(145deg,#fff,#f8fcff)}
+.adhkar-group h3{font-size:15px;margin:0 0 12px;color:var(--deep)}
+.adhkar-list{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+.adhkar-list li{display:flex;gap:9px;align-items:flex-start;padding:10px 11px;border-radius:12px;background:#f6fbfe;color:#29485d;font-size:13px;line-height:1.9}
+.adhkar-list li:before{content:"۞";color:var(--blue);font-size:15px;flex:none}
+.adhkar-count{display:inline-block;margin-inline-start:5px;color:var(--deep);font-size:10px;font-weight:800;background:#e4f5ff;border-radius:99px;padding:2px 7px;white-space:nowrap}
+.prayer-live{padding:10px 0 28px}
+.prayer-live-card{border:1px solid #cfe8f6;border-radius:22px;padding:20px;background:linear-gradient(135deg,#e8f7ff,#fff 75%);box-shadow:var(--shadow)}
+.prayer-live-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.prayer-live-head h2{font-size:20px;margin:0}
+.prayer-live-tag{font-size:11px;color:#147a55;background:#e7f8ef;border-radius:99px;padding:7px 11px;font-weight:800}
+.prayer-live-frame{width:100%;aspect-ratio:16/9;border:0;border-radius:16px;background:#dceef8}
+.prayer-live-note{font-size:11px;line-height:1.8;color:var(--muted);margin:10px 0 0}
+@media(max-width:620px){.adhkar-groups{grid-template-columns:1fr}.adhkar-panel{padding:15px}.prayer-live-card{padding:14px}.prayer-live-head h2{font-size:17px}}
+</style>
 </head>
 <body>
 <div id="ambient"><div class="glow" id="glow"></div></div>
@@ -56,7 +75,7 @@ header{height:74px;position:sticky;top:0;z-index:40;background:#ffffffdf;backdro
 <main class="wrap" id="discoverPage">
 <section class="hero"><div class="hero-grid"><div><span class="eyebrow">✦ اكتشف وجهتك القادمة</span><h1>كل طلعة لها<br><span>مكان يستاهل.</span></h1><p>قهوة هادئة، طلعة مع الشباب، أو مكان عائلي. اكتشف خيارات حولك وشوف تجارب الناس قبل تقرر وين تروح.</p></div><div class="hero-art" aria-hidden="true"><div class="halo"></div><button class="mascot mascot-tap" id="mascotTap" type="button" aria-label="تفاعل مع شخصية WAIN"><div class="face"></div></button><span class="spark s1">✦</span><span class="spark s2">✧</span><div class="mascot-note">هلا! وين وجهتنا اليوم؟</div></div></div></section>
 <div class="welcome" id="welcome"><button class="mini-mascot mascot-tap" id="welcomeMascot" type="button" aria-label="اضغط للتفاعل مع شخصية WAIN">👋</button><div><strong id="welcomeTitle">يا هلا بك في WAIN!</strong><p>سعيدين بوجودك. خلّنا نلقى لك مكان يناسب مزاجك.</p></div></div>
-<section class="searchbox" id="discover"><div class="searchhead"><strong>وين ودك تروح؟</strong><span id="cityLabel">📍 الرياض، السعودية</span></div><div class="searchrow"><input id="searchInput" type="search" placeholder="ابحث عن مقهى، مطعم، حديقة..." aria-label="ابحث عن مكان"><button class="btn primary" id="searchBtn">اكتشف الأماكن</button></div><div class="searchfoot"><button class="soft" id="locationBtn">⌖ استخدم موقعي الحالي</button><button class="soft" id="riyadhBtn">العودة إلى الرياض</button></div><p class="hint">موقعك ما نستخدمه إلا إذا ضغطت زر تحديد الموقع ووافقت من المتصفح.</p></section>
+<section class="section adhkar-section" id="homeAdhkar"><div class="sectionhead"><div><h2>الأذكار</h2><p>أذكار مختارة تقرأها في يومك وقبل خروجك.</p></div></div><div class="adhkar-panel"><div class="adhkar-groups"><article class="adhkar-group"><h3>أذكار الصباح</h3><ul class="adhkar-list"><li>أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.</li><li>اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور.</li><li>رضيت بالله ربًا، وبالإسلام دينًا، وبمحمد ﷺ نبيًا. <span class="adhkar-count">٣ مرات</span></li><li>بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم. <span class="adhkar-count">٣ مرات</span></li></ul></article><article class="adhkar-group"><h3>أذكار المساء</h3><ul class="adhkar-list"><li>أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.</li><li>اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير.</li><li>رضيت بالله ربًا، وبالإسلام دينًا، وبمحمد ﷺ نبيًا. <span class="adhkar-count">٣ مرات</span></li><li>بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم. <span class="adhkar-count">٣ مرات</span></li></ul></article><article class="adhkar-group"><h3>أذكار الخروج من المنزل</h3><ul class="adhkar-list"><li>بسم الله، توكلت على الله، ولا حول ولا قوة إلا بالله.</li><li>اللهم إني أعوذ بك أن أَضِل أو أُضَل، أو أَزِل أو أُزَل، أو أَظلِم أو أُظلَم، أو أَجهل أو يُجهل علي.</li></ul></article><article class="adhkar-group"><h3>أذكار متنوعة</h3><ul class="adhkar-list"><li>سبحان الله وبحمده. <span class="adhkar-count">١٠٠ مرة</span></li><li>أستغفر الله وأتوب إليه. <span class="adhkar-count">١٠٠ مرة</span></li><li>لا حول ولا قوة إلا بالله.</li><li>اللهم صل وسلم على نبينا محمد.</li></ul></article></div><p class="hint">للمحافظة على الأذكار بألفاظها وأعدادها، ارجع إلى كتيّب حصن المسلم أو مصدر موثوق.</p></div></section><section class="prayer-live" id="prayerLiveSection" hidden><div class="prayer-live-card"><div class="prayer-live-head"><h2 id="prayerLiveTitle">بث المسجد الحرام</h2><span class="prayer-live-tag">● وقت الصلاة الآن</span></div><iframe class="prayer-live-frame" id="prayerLiveFrame" title="البث المباشر من المسجد الحرام وقت الصلاة" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe><p class="prayer-live-note" id="prayerLiveNote">يظهر البث خلال نافذة وقت الصلاة حسب مواقيت الرياض. وقت الإقامة قد يختلف عن وقت الأذان.</p></div></section><section class="searchbox" id="discover"><div class="searchhead"><strong>وين ودك تروح؟</strong><span id="cityLabel">📍 الرياض، السعودية</span></div><div class="searchrow"><input id="searchInput" type="search" placeholder="ابحث عن مقهى، مطعم، حديقة..." aria-label="ابحث عن مكان"><button class="btn primary" id="searchBtn">اكتشف الأماكن</button></div><div class="searchfoot"><button class="soft" id="locationBtn">⌖ استخدم موقعي الحالي</button><button class="soft" id="riyadhBtn">العودة إلى الرياض</button></div><p class="hint">موقعك ما نستخدمه إلا إذا ضغطت زر تحديد الموقع ووافقت من المتصفح.</p></section>
 <section class="section" id="categories"><div class="sectionhead"><div><h2>وش جوّك اليوم؟</h2><p>اختر نوع المكان المناسب لطلعتك</p></div></div><div class="categoryrow" id="chips">
 <button class="chip active" data-category="all">الكل</button><button class="chip" data-category="food">☕ مقاهي ومطاعم</button><button class="chip" data-category="nature">🌿 حدائق وطبيعة</button><button class="chip" data-category="culture">🏛️ ثقافة ومعالم</button><button class="chip" data-category="fun">🎯 ترفيه وألعاب</button><button class="chip" data-category="shopping">🛍️ تسوق</button><button class="chip" data-category="sport">⚽ رياضة</button><button class="chip" data-category="stay">🏨 إقامة</button><button class="chip" data-category="services">🧩 أماكن وخدمات</button>
 </div></section>
@@ -312,9 +331,50 @@ $("wtTrips").onclick=showTrips;$("wtInvitations").onclick=showInvitations;$("wtP
 if(tripId){setTimeout(async()=>{if(!user&&sb){const r=await sb.auth.getSession();user=r.data?.session?.user||null}showTrip(tripId)},700)}
 if(inviteCode){setTimeout(async()=>{if(!user&&sb){const r=await sb.auth.getSession();user=r.data?.session?.user||null}showInviteTrip(inviteCode)},750)}
 if(potId){setTimeout(async()=>{if(!user&&sb){const r=await sb.auth.getSession();user=r.data?.session?.user||null}showPot(potId)},900)}
-$("wtSettings").onclick=()=>{wtOpen("إعدادات WAIN");wtText("شفافية شريط Liquid Glass");const r=document.createElement("input");r.type="range";r.min="35";r.max="100";r.value=Number(localStorage.getItem("wainGlass")||78);r.oninput=()=>{document.documentElement.style.setProperty("--glass",r.value/100);localStorage.setItem("wainGlass",r.value)};wtContent.append(r);wtText("لون خلفية الموقع");const theme=document.createElement("select");[["sky","أزرق سماوي"],["white","أبيض"],["lavender","بنفسجي هادئ"],["sand","رملي"]].forEach(([v,l])=>theme.append(new Option(l,v)));theme.value=localStorage.getItem("wainTheme")||"sky";theme.onchange=()=>applyTheme(theme.value);wtContent.append(theme);wtButton("الأذكار",showAdhkar);wtButton("الوقت الحالي",showCurrentTime);wtButton("بث الحرم المكي وقت الصلاة",showMakkahLive);wtButton("التنبيهات والدعوات",showNotifications);wtText("اشتراك WAIN Plus الشهري والسنوي قيد التجهيز. لن يتم تفعيل أي دفع قبل اختيار بوابة دفع آمنة وإعلان السعر.");wtButton("تثبيت WAIN على الشاشة الرئيسية",async()=>{if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;wtText(choice.outcome==="accepted"?"تم بدء تثبيت WAIN.":"تقدر تثبته لاحقًا من قائمة المتصفح.");return}wtText("على الآيفون: افتح WAIN في Safari، اضغط مشاركة، ثم اختر إضافة إلى الشاشة الرئيسية. على Mac أو Android استخدم خيار تثبيت التطبيق من المتصفح.")})};
+$("wtSettings").onclick=()=>{wtOpen("إعدادات WAIN");wtText("شفافية شريط Liquid Glass");const r=document.createElement("input");r.type="range";r.min="35";r.max="100";r.value=Number(localStorage.getItem("wainGlass")||78);r.oninput=()=>{document.documentElement.style.setProperty("--glass",r.value/100);localStorage.setItem("wainGlass",r.value)};wtContent.append(r);wtText("لون خلفية الموقع");const theme=document.createElement("select");[["sky","أزرق سماوي"],["white","أبيض"],["lavender","بنفسجي هادئ"],["sand","رملي"]].forEach(([v,l])=>theme.append(new Option(l,v)));theme.value=localStorage.getItem("wainTheme")||"sky";theme.onchange=()=>applyTheme(theme.value);wtContent.append(theme);wtButton("عرض الأذكار في الصفحة الرئيسية",()=>{wtClose();document.getElementById("homeAdhkar")?.scrollIntoView({behavior:"smooth",block:"start"})});wtButton("الوقت الحالي",showCurrentTime);wtButton("بث الحرم المكي وقت الصلاة",showMakkahLive);wtButton("التنبيهات والدعوات",showNotifications);wtText("اشتراك WAIN Plus الشهري والسنوي قيد التجهيز. لن يتم تفعيل أي دفع قبل اختيار بوابة دفع آمنة وإعلان السعر.");wtButton("تثبيت WAIN على الشاشة الرئيسية",async()=>{if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;wtText(choice.outcome==="accepted"?"تم بدء تثبيت WAIN.":"تقدر تثبته لاحقًا من قائمة المتصفح.");return}wtText("على الآيفون: افتح WAIN في Safari، اضغط مشاركة، ثم اختر إضافة إلى الشاشة الرئيسية. على Mac أو Android استخدم خيار تثبيت التطبيق من المتصفح.")})};
 function applyTheme(theme){const vars={sky:["#f6faff","#142d42","#39a9df"],white:["#ffffff","#142d42","#39a9df"],lavender:["#f8f6ff","#302b48","#8b7ed8"],sand:["#faf6ee","#42372a","#c28b4b"]}[theme]||["#f6faff","#142d42","#39a9df"];document.documentElement.style.setProperty("--bg",vars[0]);document.documentElement.style.setProperty("--ink",vars[1]);document.documentElement.style.setProperty("--blue",vars[2]);document.body.style.background=vars[0];localStorage.setItem("wainTheme",theme)}
 applyTheme(localStorage.getItem("wainTheme")||"sky");
+
+// Prayer-time visibility controller: Riyadh schedule, refresh every minute.
+let prayerSchedule=null,prayerScheduleDate="";
+const prayerDurations={Fajr:25,Dhuhr:25,Asr:20,Maghrib:20,Isha:25};
+function localDateKey(d=new Date()){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
+async function refreshPrayerSchedule(){
+ const now=new Date(),key=localDateKey(now);if(prayerSchedule&&prayerScheduleDate===key)return;
+ try{
+  const res=await fetch("https://api.aladhan.com/v1/timingsByCity?city=Riyadh&country=Saudi%20Arabia&method=4",{cache:"no-store"});
+  if(!res.ok)throw Error("prayer api unavailable");
+  const json=await res.json();if(json.code!==200||!json.data?.timings)throw Error("invalid prayer schedule");
+  prayerSchedule=json.data.timings;prayerScheduleDate=key;
+ }catch(e){prayerSchedule=null;prayerScheduleDate=key;const section=document.getElementById("prayerLiveSection");if(section)section.hidden=true;const frame=document.getElementById("prayerLiveFrame");if(frame)frame.removeAttribute("src");}
+}
+function prayerWindowNow(){
+ if(!prayerSchedule)return null;
+ const now=new Date(),mins=now.getHours()*60+now.getMinutes();
+ for(const [name,duration] of Object.entries(prayerDurations)){
+  const raw=String(prayerSchedule[name]||"").match(/(\\d{1,2}):(\\d{2})/);if(!raw)continue;
+  const start=Number(raw[1])*60+Number(raw[2]);
+  if(mins>=start&&mins<start+duration)return name;
+ }
+ return null;
+}
+async function updatePrayerLive(){
+ if(prayerScheduleDate!==localDateKey())await refreshPrayerSchedule();
+ else if(!prayerSchedule)await refreshPrayerSchedule();
+ const section=document.getElementById("prayerLiveSection"),frame=document.getElementById("prayerLiveFrame"),title=document.getElementById("prayerLiveTitle");
+ if(!section||!frame)return;
+ const prayer=prayerWindowNow();
+ if(prayer){
+  section.hidden=false;
+  title.textContent="بث المسجد الحرام · "+({Fajr:"الفجر",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء"}[prayer]||"وقت الصلاة");
+  if(!frame.src)frame.src="https://www.youtube.com/embed/live_stream?channel=UCos52azQNBgW63_9uDJoPDA";
+ }else{
+  section.hidden=true;
+  if(frame.hasAttribute("src"))frame.removeAttribute("src");
+ }
+}
+updatePrayerLive();
+setInterval(updatePrayerLive,60000);
 function showCurrentTime(){wtOpen("الوقت الحالي");const p=wtText(new Date().toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit",second:"2-digit"}));const d=wtText(new Date().toLocaleDateString("ar-SA",{weekday:"long",year:"numeric",month:"long",day:"numeric"}));const timer=setInterval(()=>{if(wtPanel.hidden){clearInterval(timer);return}p.textContent=new Date().toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit",second:"2-digit"});d.textContent=new Date().toLocaleDateString("ar-SA",{weekday:"long",year:"numeric",month:"long",day:"numeric"})},1000)}
 function showMakkahLive(){wtOpen("مكة المكرمة مباشر");wtText("البث الرسمي لقناة القرآن الكريم السعودية من المسجد الحرام.");const frame=document.createElement("iframe");frame.src="https://www.youtube.com/embed/live_stream?channel=UCos52azQNBgW63_9uDJoPDA";frame.title="بث مباشر من المسجد الحرام";frame.loading="lazy";frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";frame.allowFullscreen=true;frame.style.cssText="width:100%;aspect-ratio:16/9;border:0;border-radius:18px;background:#eaf7ff";wtContent.append(frame);const link=node("a","btn primary","فتح البث الرسمي في YouTube");link.href="https://www.youtube.com/@SaudiQuranTv/live";link.target="_blank";link.rel="noopener noreferrer";wtContent.append(link);}function showAdhkar(){wtOpen("أذكار قبل الطلعة");wtText("دعاء الخروج من المنزل");wtText("بسم الله، توكلت على الله، ولا حول ولا قوة إلا بالله.");wtText("آية الكرسي");wtText("الله لا إله إلا هو الحي القيوم لا تأخذه سنة ولا نوم... (البقرة: 255)");wtText("المعوّذات");wtText("سورة الإخلاص، وسورة الفلق، وسورة الناس.");wtButton("أذكار الصباح والمساء",()=>{wtOpen("أذكار الصباح والمساء");wtText("سبحان الله وبحمده.");wtText("لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.");wtText("أعوذ بكلمات الله التامات من شر ما خلق.");wtText("اللهم إني أسألك العفو والعافية في الدنيا والآخرة.")});wtText("تذكير: اقرأ الأذكار من مصحف أو مصدر موثوق لإكمالها بألفاظها وعددها الصحيح.")}
 document.documentElement.style.setProperty("--glass",Number(localStorage.getItem("wainGlass")||78)/100);
