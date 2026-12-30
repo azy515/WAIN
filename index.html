@@ -192,8 +192,8 @@ function openWainAssistant(){
   if(/اقتصادي|رخيص|رخيصة|قليل|بأقل|اقل|ميزانية محدودة/.test(t))prefs.budget="low";
   else if(/متوسط|معقول/.test(t))prefs.budget="mid";
   else if(/مفتوح|ما تفرق الميزانية/.test(t))prefs.budget="all";
-  const amount=t.match(/(?:١|1)?\d{1,3}\s*(?:ريال|ر\.س|sar)/i);
-  if(amount){const n=parseInt(amount[0].replace(/[^0-9١٢٣٤٥٦٧٨٩]/g,"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[١-٩]/g,d=>"١٢٣٤٥٦٧٨٩".indexOf(d)+1),10);if(n<=60)prefs.budget="low";else if(n<=180)prefs.budget="mid";}
+  const amount=t.match(/[0-9٠-٩]{1,4}\s*(?:ريال|ر\.س|sar)/i);
+  if(amount){const digits=amount[0].replace(/[^0-9٠-٩]/g,"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));const n=parseInt(digits,10);if(n<=60)prefs.budget="low";else if(n<=180)prefs.budget="mid";}
   prefs.extra=q;
  };
  const recommend=(q)=>{
