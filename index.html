@@ -225,21 +225,21 @@ function newTrip(kindValue="split"){
  type.value=["split","host"].includes(kindValue)?kindValue:"split";typeLabel.append(type);wtContent.append(typeLabel);
  const nameLabel=label("اسم التجمع"),name=document.createElement("input");name.type="text";name.maxLength=80;name.placeholder="مثلاً: قهوة الشباب";name.required=true;nameLabel.append(name);wtContent.append(nameLabel);
  const placeLabel=label("المكان"),place=document.createElement("select");place.append(new Option("اختر المكان (اختياري للطلعة والعزيمة)",""));
- const sorted=[...places].sort((x,y)=>x.name.localeCompare(y.name,"ar"));sorted.forEach((p,i)=>place.append(new Option(p.name+(p.address?" · "+p.address:""),String(i))));placeLabel.append(place);wtContent.append(placeLabel);
+ const sorted=[...places].sort((x,y)=>x.name.localeCompare(y.name,"ar"));sorted.forEach((p,i)=>place.append(new Option(p.name+(p.address?" · "+p.address:""),String(i))));place.append(new Option("مكان غير موجود؟ اكتب اسمه","manual"));placeLabel.append(place);wtContent.append(placeLabel);const manualPlace=wtInput("اكتب اسم المكان والمدينة");manualPlace.hidden=true;place.addEventListener("change",()=>{manualPlace.hidden=place.value!=="manual"});
  const amountLabel=label("إجمالي مبلغ القطّة (ريال)"),amount=document.createElement("input");amount.type="number";amount.min="1";amount.step="0.01";amount.placeholder="مثلاً: 300";amountLabel.append(amount);wtContent.append(amountLabel);amountLabel.hidden=type.value!=="pot";
  const dateLabel=label("التاريخ"),date=document.createElement("input");date.type="date";date.required=true;date.min=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);dateLabel.append(date);wtContent.append(dateLabel);
  const timeLabel=label("الوقت"),time=document.createElement("input");time.type="time";time.step="900";time.required=true;timeLabel.append(time);wtContent.append(timeLabel);
  type.addEventListener("change",()=>{amountLabel.hidden=type.value!=="pot";placeLabel.querySelector("span").textContent=type.value==="pot"?"مكان القطّة (مطلوب)": "المكان (اختياري للطلعة والعزيمة)";save.textContent=type.value==="pot"?"إنشاء الطلعة والقطّة":type.value==="host"?"إنشاء العزيمة":"إنشاء الطلعة"});
  const status=wtText("القطّة تنشئ مجموعة مساهمات مرتبطة بالطلعة. التحويلات تظل خارج WAIN ويؤكدها صاحب القطّة يدويًا.");
  const save=wtButton(type.value==="host"?"إنشاء العزيمة":"إنشاء الطلعة",async()=>{
-  const title=name.value.trim(),starts=new Date(date.value+"T"+time.value),selected=place.value===""?null:sorted[Number(place.value)];
+  const title=name.value.trim(),starts=new Date(date.value+"T"+time.value),selected=place.value===""?null:place.value==="manual"?{name:manualPlace.value.trim(),lat:null,lon:null}:sorted[Number(place.value)];
   if(title.length<2){status.textContent="اكتب اسم التجمع (حرفين على الأقل).";name.focus();return}
   if(!date.value||!time.value||!Number.isFinite(starts.getTime())||starts<=new Date()){status.textContent="حدد تاريخًا ووقتًا في المستقبل.";return}
-  if(type.value==="pot"&&(!selected||!Number(amount.value)||Number(amount.value)<=0)){status.textContent="اختر مكان القطّة وأدخل المبلغ الإجمالي.";return}
+  if(type.value==="pot"&&(!selected?.name||selected.name.length<2||!Number(amount.value)||Number(amount.value)<=0)){status.textContent="اختر مكان القطّة أو اكتب اسمه، وأدخل المبلغ الإجمالي.";return}
   save.disabled=true;status.textContent="نحفظ التجمع...";
   try{
    let result;
-   if(type.value==="pot")result=await tripCall("wain_create_trip_with_pot",{p_title:title,p_starts:starts.toISOString(),p_place_name:selected.name,p_place_lat:selected.lat,p_place_lon:selected.lon,p_total_amount:Number(amount.value)});
+   if(type.value==="pot")result=await tripCall("wain_create_trip_with_pot",{p_title:title,p_starts:starts.toISOString(),p_place_name:selected.name,p_place_lat:selected.lat||null,p_place_lon:selected.lon||null,p_total_amount:Number(amount.value)});
    else result=await tripCall("wain_create_trip_v3",{p_title:title,p_starts:starts.toISOString(),p_kind:type.value,p_place_name:selected?.name||null,p_place_lat:selected?.lat||null,p_place_lon:selected?.lon||null});
    const id=typeof result==="string"?result:(result?.id||result?.trip_id);
    if(!id)throw Error("ما وصل رقم التجمع من الخادم.");
