@@ -36,7 +36,8 @@ drop policy if exists "Users read own place suggestions" on public.wain_place_su
 create policy "Users read own place suggestions" on public.wain_place_suggestions
 for select to authenticated using ((select auth.uid()) = user_id);
 revoke all on public.wain_place_suggestions from anon, public;
-grant select, insert on public.wain_place_suggestions to authenticated;
+grant select on public.wain_place_suggestions to authenticated;
+grant insert(user_id,place_name,city,details) on public.wain_place_suggestions to authenticated;
 
 create table if not exists public.wain_notifications (
   id uuid primary key default gen_random_uuid(),
@@ -57,7 +58,8 @@ create policy "Users update own notifications" on public.wain_notifications
 for update to authenticated using ((select auth.uid()) = user_id)
 with check ((select auth.uid()) = user_id);
 revoke all on public.wain_notifications from anon, public;
-grant select, update on public.wain_notifications to authenticated;
+grant select on public.wain_notifications to authenticated;
+grant update(read_at) on public.wain_notifications to authenticated;
 
 create or replace function public.wain_create_trip_v3(
   p_title text,p_starts timestamptz,p_kind text,
