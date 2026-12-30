@@ -239,15 +239,15 @@ function newTrip(kindValue="split"){
  [["split","طلعة جماعية"],["host","عزيمة"],["pot","قطّة جماعية"]].forEach(([v,t])=>type.append(new Option(t,v)));
  type.value=["split","host","pot"].includes(kindValue)?kindValue:"split";typeLabel.append(type);wtContent.append(typeLabel);
  const nameLabel=label("اسم التجمع"),name=document.createElement("input");name.type="text";name.maxLength=80;name.placeholder="مثلاً: قهوة الشباب";name.required=true;nameLabel.append(name);wtContent.append(nameLabel);
- const placeLabel=label("المكان"),place=document.createElement("select");place.append(new Option("اختر المكان (اختياري للطلعة والعزيمة)",""));
- const sorted=[...places].sort((x,y)=>x.name.localeCompare(y.name,"ar"));sorted.forEach((p,i)=>place.append(new Option(p.name+(p.address?" · "+p.address:""),String(i))));place.append(new Option("مكان غير موجود؟ اكتب اسمه","manual"));placeLabel.append(place);wtContent.append(placeLabel);const manualPlace=wtInput("اكتب اسم المكان والمدينة");manualPlace.hidden=true;place.addEventListener("change",()=>{manualPlace.hidden=place.value!=="manual"});
+ const placeLabel=label("المكان"),place=document.createElement("input");place.type="text";place.placeholder="اكتب اسم المكان أو اختر من الاقتراحات";place.autocomplete="off";place.setAttribute("list","wainTripPlacesList");placeLabel.append(place);wtContent.append(placeLabel);
+ const sorted=[...places].sort((x,y)=>x.name.localeCompare(y.name,"ar"));const placeList=document.createElement("datalist");placeList.id="wainTripPlacesList";sorted.forEach(p=>placeList.append(new Option(p.name)));wtContent.append(placeList);
  const amountLabel=label("إجمالي مبلغ القطّة (ريال)"),amount=document.createElement("input");amount.type="number";amount.min="1";amount.step="0.01";amount.placeholder="مثلاً: 300";amountLabel.append(amount);wtContent.append(amountLabel);amountLabel.hidden=type.value!=="pot";
  const dateLabel=label("التاريخ"),date=document.createElement("input");date.type="date";date.required=true;date.min=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);dateLabel.append(date);wtContent.append(dateLabel);
  const timeLabel=label("الوقت"),time=document.createElement("input");time.type="time";time.step="900";time.required=true;timeLabel.append(time);wtContent.append(timeLabel);
  type.addEventListener("change",()=>{amountLabel.hidden=type.value!=="pot";placeLabel.querySelector("span").textContent=type.value==="pot"?"مكان القطّة (مطلوب)": "المكان (اختياري للطلعة والعزيمة)";save.textContent=type.value==="pot"?"إنشاء الطلعة والقطّة":type.value==="host"?"إنشاء العزيمة":"إنشاء الطلعة"});
  const status=wtText("القطّة تنشئ مجموعة مساهمات مرتبطة بالطلعة. التحويلات تظل خارج WAIN ويؤكدها صاحب القطّة يدويًا.");
  const save=wtButton(type.value==="host"?"إنشاء العزيمة":"إنشاء الطلعة",async()=>{
-  const title=name.value.trim(),starts=new Date(date.value+"T"+time.value),selected=place.value===""?null:place.value==="manual"?{name:manualPlace.value.trim(),lat:null,lon:null}:sorted[Number(place.value)];
+  const title=name.value.trim(),starts=new Date(date.value+"T"+time.value),placeName=place.value.trim(),matchedPlace=sorted.find(p=>p.name.toLocaleLowerCase("ar")===placeName.toLocaleLowerCase("ar")),selected=placeName?{name:placeName,lat:matchedPlace?.lat??null,lon:matchedPlace?.lon??null}:null;
   if(title.length<2){status.textContent="اكتب اسم التجمع (حرفين على الأقل).";name.focus();return}
   if(!date.value||!time.value||!Number.isFinite(starts.getTime())||starts<=new Date()){status.textContent="حدد تاريخًا ووقتًا في المستقبل.";return}
   if(type.value==="pot"&&(!selected?.name||selected.name.length<2||!Number(amount.value)||Number(amount.value)<=0)){status.textContent="اختر مكان القطّة أو اكتب اسمه، وأدخل المبلغ الإجمالي.";return}
@@ -282,24 +282,21 @@ function newPot(){
  title.maxLength=80;title.autocomplete="off";
  const pw=document.createElement("label");
  pw.style.cssText="display:grid;gap:7px;margin:10px 0;color:#31556d;font-size:13px;font-weight:700";
- pw.append(node("span","","اختر المكان"));
- const sel=document.createElement("select");
+ pw.append(node("span","","المكان"));
+ const sel=document.createElement("input");sel.type="text";sel.required=true;sel.placeholder="اكتب اسم المكان أو اختر من الاقتراحات";sel.autocomplete="off";sel.setAttribute("list","wainPotPlacesList");
  sel.style.cssText="width:100%;padding:13px;border:1px solid #dce9f2;border-radius:13px;background:#fff;color:#17364b";
- const ph=document.createElement("option");ph.value="";ph.textContent=places.length?"اختر المكان":"ما فيه أماكن محمّلة حالياً، انتظر اكتمال البحث ثم افتح النموذج";
- sel.append(ph);
- [...places].sort((a,b)=>a.name.localeCompare(b.name,"ar")).forEach(p=>{
-  const o=document.createElement("option");o.value=p.name;o.textContent=p.name+(p.address?" · "+p.address:"");sel.append(o);
- });
- pw.append(sel);wtContent.append(pw);
+ const placeList=document.createElement("datalist");placeList.id="wainPotPlacesList";
+ [...places].sort((a,b)=>a.name.localeCompare(b.name,"ar")).forEach(p=>placeList.append(new Option(p.name)));
+ pw.append(sel);wtContent.append(pw);wtContent.append(placeList);
  const amount=field("المبلغ المطلوب (ريال)","number","مثلاً: 240");amount.min="1";amount.step="0.01";
  const date=field("التاريخ","date");
  const now=new Date();date.min=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
  const time=field("الوقت","time");time.step="900";
  const status=wtText("التحويلات تتم خارج الموقع، وصاحب القطّة يؤكد استلام كل دفعة يدوياً.");
  const save=wtButton("إنشاء القطّة",async()=>{
-  const cleanTitle=title.value.trim(),place=sel.value,total=Number(amount.value);
+  const cleanTitle=title.value.trim(),place=sel.value.trim(),total=Number(amount.value);
   if(cleanTitle.length<2){status.textContent="اكتب اسم القطّة (حرفين على الأقل).";title.focus();return}
-  if(!place){status.textContent="اختر المكان من القائمة.";sel.focus();return}
+  if(place.length<2){status.textContent="اكتب اسم المكان (حرفين على الأقل).";sel.focus();return}
   if(!amount.value||!Number.isFinite(total)||total<=0){status.textContent="أدخل مبلغاً صحيحاً.";amount.focus();return}
   if(!date.value||!time.value){status.textContent="حدد التاريخ والوقت.";return}
   const starts=new Date(date.value+"T"+time.value);
