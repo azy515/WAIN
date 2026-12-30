@@ -78,6 +78,19 @@ header{height:74px;position:sticky;top:0;z-index:40;background:#ffffffdf;backdro
 
 /* WAIN branded entrance */
 .wain-intro{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle at 50% 42%,#e4f6ff 0,#f5fbff 48%,#fff 100%);opacity:1;visibility:visible;transition:opacity .65s ease,visibility .65s ease}.wain-intro-mark{font-size:clamp(48px,12vw,76px);font-weight:900;letter-spacing:5px;color:#173e59;animation:wainLogoEnter 1.15s cubic-bezier(.2,.8,.2,1) both}.wain-intro-mark span{color:#54b9ec}.wain-intro-line{width:0;height:3px;border-radius:99px;background:linear-gradient(90deg,#9cdefb,#3daee8);animation:wainLineEnter .75s .35s ease forwards}.wain-intro p{margin:0;color:#66869b;font-size:13px;letter-spacing:2px;opacity:0;animation:wainTagEnter .55s .55s ease forwards}.wain-intro.is-hidden{opacity:0;visibility:hidden;pointer-events:none}.wain-intro.is-hidden .wain-intro-mark{animation:wainLogoExit .45s ease forwards}@keyframes wainLogoEnter{0%{opacity:0;transform:translateY(22px) scale(.78);filter:blur(9px)}65%{opacity:1;transform:translateY(-3px) scale(1.04);filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1)}}@keyframes wainLineEnter{to{width:112px}}@keyframes wainTagEnter{to{opacity:1}}@keyframes wainLogoExit{to{transform:scale(1.16);opacity:0;filter:blur(5px)}}@media(prefers-reduced-motion:reduce){.wain-intro,.wain-intro-mark,.wain-intro-line,.wain-intro p{animation:none;transition:none}.wain-intro-mark{opacity:1}.wain-intro-line{width:112px}.wain-intro p{opacity:1}}
+
+/* Floating WAIN companion that stays with the visitor */
+.wain-companion{position:fixed;right:18px;bottom:88px;z-index:75;display:flex;flex-direction:column;align-items:flex-end;gap:9px;pointer-events:none}
+.wain-companion-bubble{max-width:min(280px,calc(100vw - 90px));padding:12px 15px;border:1px solid #d8edf8;border-radius:17px 17px 5px 17px;background:#fff;color:#23465d;box-shadow:0 12px 32px #173b5424;font-size:12px;line-height:1.9;opacity:0;transform:translateY(8px) scale(.97);transition:opacity .25s,transform .25s;pointer-events:none}
+.wain-companion-bubble.show{opacity:1;transform:translateY(0) scale(1)}
+.wain-companion-bubble small{display:block;margin-top:4px;color:#1682b2;font-weight:800;font-size:10px}
+.wain-companion-button{pointer-events:auto;width:58px;height:58px;border:2px solid #fff;border-radius:22px;background:linear-gradient(145deg,#a9e4ff,#39a9df);box-shadow:0 9px 28px #1688bb55;display:grid;place-items:center;color:#123d58;font-size:27px;transition:transform .2s;animation:companionBob 3.8s ease-in-out infinite}
+.wain-companion-button:hover{transform:translateY(-5px) rotate(-5deg)}
+.wain-companion-button:active{transform:scale(.92)}
+.wain-companion-button.is-talking{animation:mascotTalk .55s ease}
+@keyframes companionBob{50%{translate:0 -5px}}
+@media(max-width:620px){.wain-companion{right:11px;bottom:82px}.wain-companion-button{width:52px;height:52px;border-radius:19px;font-size:24px}.wain-companion-bubble{font-size:11px;max-width:245px}}
+@media(prefers-reduced-motion:reduce){.wain-companion-button{animation:none}.wain-companion-bubble{transition:none}}
 </style>
 </head>
 <body>
@@ -382,4 +395,8 @@ if(openAction==="create")setTimeout(()=>newTrip("split"),900);
 <script>
 (()=>{const intro=document.getElementById("wainIntro");if(!intro)return;const finish=()=>intro.classList.add("is-hidden");window.setTimeout(finish,1750);intro.addEventListener("click",finish,{once:true});})();
 </script>
+<div class="wain-companion" id="wainCompanion" aria-live="polite">
+ <div class="wain-companion-bubble" id="wainCompanionBubble">أنا معك في كل صفحة من WAIN.</div>
+ <button class="wain-companion-button mascot-tap" id="wainCompanionButton" type="button" aria-label="تحدث مع شخصية WAIN">👋</button>
+</div>
 </body></html>
