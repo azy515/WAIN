@@ -127,7 +127,7 @@ const sb=window.supabase?.createClient?window.supabase.createClient(SB_URL,SB_KE
 const endpoints=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
 function updateClock(){const d=new Date();$("siteClock").textContent=d.toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"});}
 updateClock();setInterval(updateClock,15000);
-async function checkServer(){const el=$("serverState");try{const r=await fetch(SB_URL+"/auth/v1/health",{method:"GET",signal:AbortSignal.timeout(7000)});if(!r.ok)throw Error("offline");el.className="server-state online";el.querySelector("b").textContent="الخادم يعمل";}catch(e){el.className="server-state offline";el.querySelector("b").textContent="تعذر الاتصال";}}
+async function checkServer(){const el=$("serverState");try{const r=await fetch(SB_URL+"/auth/v1/health",{method:"GET",headers:{apikey:SB_KEY},signal:AbortSignal.timeout(10000),cache:"no-store"});if(!r.ok)throw Error("health "+r.status);el.className="server-state online";el.querySelector("b").textContent="الخادم يعمل";}catch(e){el.className="server-state offline";el.querySelector("b").textContent="تعذر الاتصال";}}
 checkServer();setInterval(checkServer,60000);
 let pendingInviteCode=new URL(location.href).searchParams.get("invite");
 let deferredInstallPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e});
