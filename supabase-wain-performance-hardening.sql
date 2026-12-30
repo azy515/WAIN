@@ -1,8 +1,10 @@
 -- WAIN access grants, RLS policy optimization, and FK indexes.
 revoke all on public.wain_notifications from public,anon,authenticated;
-grant select,update on public.wain_notifications to authenticated;
+grant select on public.wain_notifications to authenticated;
+grant update(read_at) on public.wain_notifications to authenticated;
 revoke all on public.wain_place_suggestions from public,anon,authenticated;
-grant select,insert on public.wain_place_suggestions to authenticated;
+grant select on public.wain_place_suggestions to authenticated;
+grant insert(user_id,place_name,city,details) on public.wain_place_suggestions to authenticated;
 revoke all on public.wain_subscriptions from public,anon,authenticated;
 grant select on public.wain_subscriptions to authenticated;
 
