@@ -35,7 +35,7 @@ for insert to authenticated with check ((select auth.uid()) = user_id);
 drop policy if exists "Users read own place suggestions" on public.wain_place_suggestions;
 create policy "Users read own place suggestions" on public.wain_place_suggestions
 for select to authenticated using ((select auth.uid()) = user_id);
-revoke all on public.wain_place_suggestions from anon, public;
+revoke all on public.wain_place_suggestions from public, anon, authenticated;
 grant select on public.wain_place_suggestions to authenticated;
 grant insert(user_id,place_name,city,details) on public.wain_place_suggestions to authenticated;
 
@@ -57,7 +57,7 @@ drop policy if exists "Users update own notifications" on public.wain_notificati
 create policy "Users update own notifications" on public.wain_notifications
 for update to authenticated using ((select auth.uid()) = user_id)
 with check ((select auth.uid()) = user_id);
-revoke all on public.wain_notifications from anon, public;
+revoke all on public.wain_notifications from public, anon, authenticated;
 grant select on public.wain_notifications to authenticated;
 grant update(read_at) on public.wain_notifications to authenticated;
 
