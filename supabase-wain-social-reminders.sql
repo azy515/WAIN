@@ -105,23 +105,26 @@ $$;
 
 create or replace function public.wain_respond_trip_by_invite(p_code text,p_status text)
 returns void language plpgsql security definer set search_path = '' as $$
-declare v_trip public.wain_trips%rowtype; v_name text;
+declare v_trip public.wain_trips%rowtype; v_name text; v_old_status text;
 begin
   if auth.uid() is null then raise exception 'Login required'; end if;
   if p_status not in ('accepted','declined') then raise exception 'Invalid status'; end if;
   select * into v_trip from public.wain_trips where invite_code=p_code;
   if not found then raise exception 'Trip not found'; end if;
   if v_trip.owner_id=auth.uid() then raise exception 'Owner is already a member'; end if;
+  select status into v_old_status from public.wain_trip_members where trip_id=v_trip.id and user_id=auth.uid();
   insert into public.wain_trip_members(trip_id,user_id,status)
   values(v_trip.id,auth.uid(),p_status)
   on conflict(trip_id,user_id) do update set status=excluded.status;
-  select coalesce(display_name,username,'أحد أصحابك') into v_name from public.profiles where id=auth.uid();
-  insert into public.wain_notifications(user_id,title,body,trip_id,kind)
-  values(v_trip.owner_id,
+  if v_old_status is distinct from p_status then
+    select coalesce(display_name,username,'أحد أصحابك') into v_name from public.profiles where id=auth.uid();
+    insert into public.wain_notifications(user_id,title,body,trip_id,kind)
+    values(v_trip.owner_id,
     case when p_status='accepted' then 'أحد أصحابك وافق على الطلعة' else 'أحد أصحابك اعتذر عن الطلعة' end,
     coalesce(v_name,'أحد أصحابك')||case when p_status='accepted' then ' وافق على: ' else ' اعتذر عن: ' end||v_trip.title,
     v_trip.id,'trip_response');
-end; $$;
+  end if;
+end; $;
 
 create or replace function public.wain_list_notifications()
 returns setof public.wain_notifications language sql security definer set search_path = '' as $$
@@ -132,6 +135,13 @@ returns void language sql security definer set search_path = '' as $$
   update public.wain_notifications set read_at=now() where id=p_id and user_id=(select auth.uid());
 $$;
 
+revoke all on function public.handle_new_user() from public,anon,authenticated;
+revoke all on function public.rls_auto_enable() from public,anon,authenticated;
+revoke all on function public.wain_create_trip(text,timestamptz,text) from public,anon;
+revoke all on function public.wain_list_trips() from public,anon;
+grant execute on function public.wain_create_trip(text,timestamptz,text) to authenticated;
+grant execute on function public.wain_list_trips() to authenticated;
+revoke all on function public.wain_respond_trip(uuid,text) from public,anon,authenticated;
 revoke all on function public.wain_create_trip_v3(text,timestamptz,text,text,double precision,double precision) from public,anon;
 revoke all on function public.wain_get_trip(uuid) from public,anon;
 revoke all on function public.wain_get_trip_by_invite(text) from public,anon;
