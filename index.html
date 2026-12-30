@@ -196,7 +196,58 @@ async function showInvitations(){if(!user)return tripLogin();wtOpen("العزا�
 function newTrip(kindValue="split"){if(!user)return tripLogin();const isHost=kindValue==="host";wtOpen(isHost?"إنشاء عزيمة":"إنشاء طلعة");wtText(isHost?"عبّ معلومات العزيمة وحدد موعدها.":"عبّ معلومات الطلعة وحدد موعدها.");const field=(label,placeholder,type)=>{const wrap=document.createElement("label");wrap.style.cssText="display:grid;gap:6px;color:#31556d;font-size:13px;font-weight:700";wrap.append(node("span","",label));const input=document.createElement("input");input.type=type;input.placeholder=placeholder;input.required=true;input.setAttribute("aria-label",label);wrap.append(input);wtContent.append(wrap);return input};const name=field(isHost?"اسم العزيمة":"اسم الطلعة",isHost?"مثلاً: عشاء يوم الجمعة":"مثلاً: قهوة مع الشباب","text");name.maxLength=80;const date=field("التاريخ","","date");const today=new Date();date.min=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);const time=field("الوقت","","time");time.step="900";const status=wtText("تأكد من تعبئة الاسم والتاريخ والوقت.");const save=wtButton(isHost?"إنشاء العزيمة":"إنشاء الطلعة",async()=>{const missing=[];if(!name.value.trim())missing.push("الاسم");if(!date.value)missing.push("التاريخ");if(!time.value)missing.push("الوقت");if(missing.length){status.textContent="باقي عليك: "+missing.join("، ")+".";(!name.value.trim()?name:!date.value?date:time).focus();return}const starts=new Date(date.value+"T"+time.value);if(Number.isNaN(starts.getTime())||starts<=new Date()){status.textContent="اختر تاريخًا ووقتًا في المستقبل.";date.focus();return}save.disabled=true;save.textContent=isHost?"جاري إنشاء العزيمة...":"جاري إنشاء الطلعة...";status.textContent="نرسل البيانات للخادم، انتظر شوي...";try{const result=await tripCall("wain_create_trip",{p_title:name.value.trim(),p_starts:starts.toISOString(),p_kind:kindValue});const id=typeof result==="string"?result:(result?.id||result?.trip_id||result?.wain_create_trip);if(!id)throw Error("وصل رد من الخادم لكن ما وصل رقم السجل. افتح القسم وتأكد إذا انضافت قبل تعيد المحاولة.");await showTrip(id)}catch(e){status.textContent="ما قدرنا نكمل: "+(e.message||"خطأ غير معروف");}finally{save.disabled=false;save.textContent=isHost?"إنشاء العزيمة":"إنشاء الطلعة"}})}
 
 async function showPots(){if(!user)return tripLogin();wtOpen("القطّة");wtText("جاري تحميل القطّات...");try{const list=await tripCall("wain_list_pots",{});wtContent.replaceChildren();wtButton("إنشاء قطّة جديدة",newPot);if(!list?.length)wtText("ما عندك قطّات حالياً. أنشئ قطّة وشاركها مع أصحابك.");(list||[]).forEach(p=>wtButton(p.title+" · "+p.place_name+" · "+Number(p.total_amount).toLocaleString("ar-SA")+" ر.س",()=>showPot(p.id)))}catch(e){wtContent.replaceChildren();wtText("تعذر تحميل القطّات: "+e.message)}}
-function newPot(){if(!user)return tripLogin();wtOpen("إنشاء قطّة");wtText("حدد المكان والمبلغ والموعد، وبعدها شارك الرابط مع أصحابك.");const field=(label,type,placeholder)=>{const w=document.createElement("label");w.style.cssText="display:grid;gap:7px;margin:10px 0;color:#31556d;font-size:13px;font-weight:700";w.append(node("span","",label));const i=document.createElement("input");i.type=type;i.placeholder=placeholder||"";i.required=true;i.style.cssText="width:100%;padding:13px;border:1px solid #dce9f2;border-radius:13px;background:#fff;color:#17364b";w.append(i);wtContent.append(w);return i};const title=field("اسم القطّة","text","مثلاً: عشاء الشباب");title.maxLength=80;const pw=document.createElement("label");pw.style.cssText="display:grid;gap:7px;margin:10px 0;color:#31556d;font-size:13px;font-weight:700";pw.append(node("span","","اختر المكان"));const sel=document.createElement("select");sel.style.cssText="width:100%;padding:13px;border:1px solid #dce9f2;border-radius:13px;background:#fff;color:#17364b";const ph=document.createElement("option");ph.value="";ph.textContent=places.length?"اختر المكان":"ما فيه أماكن محمّلة حالياً، انتظر اكتمال البحث ثم افتح النموذج";sel.append(ph);[...places].sort((a,b)=>a.name.localeCompare(b.name,"ar")).forEach(p=>{const o=document.createElement("option");o.value=p.name;o.textContent=p.name+(p.address?" · "+p.address:"");sel.append(o)});pw.append(sel);wtContent.append(pw);const amount=field("المبلغ المطلوب (ريال)","number","مثلاً: 240");amount.min="1";amount.step="0.01";const date=field("التاريخ","date");const now=new Date();date.min=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);const time=field("الوقت","time");time.step="900";const status=wtText("التحويلات تتم خارج الموقع، وصاحب القطّة يؤكد استلام كل دفعة يدوياً.");const save=wtButton("إنشاء القطّة",async()=>{if(!title.value.trim()||!sel.value||!amount.value||!date.value||!time.value){status.textContent="كمل الاسم والمكان والمبلغ والتاريخ والوقت.";return}const starts=new Date(date.value+"T"+time.value);if(!Number.isFinite(starts.getTime())||starts<=new Date()){status.textContent="اختر موعداً في المستقبل.";return}if(Number(amount.value)<=0){status.textContent="أدخل مبلغاً صحيحاً.";return}save.disabled=true;save.textContent="جاري إنشاء القطّة...";try{const id=await tripCall("wain_create_pot",{p_title:title.value.trim(),p_place_name:sel.value,p_total_amount:Number(amount.value),p_starts_at:starts.toISOString()});await showPot(id)}catch(e){status.textContent="تعذر إنشاء القطّة: "+e.message;save.disabled=false;save.textContent="إنشاء القطّة"}})}
+function newPot(){
+ if(!user)return tripLogin();
+ wtOpen("إنشاء قطّة");
+ wtText("حدد المكان والمبلغ والموعد، وبعدها شارك الرابط مع أصحابك.");
+ const field=(label,type,placeholder)=>{
+  const w=document.createElement("label");
+  w.style.cssText="display:grid;gap:7px;margin:10px 0;color:#31556d;font-size:13px;font-weight:700";
+  w.append(node("span","",label));
+  const i=document.createElement("input");
+  i.type=type;i.placeholder=placeholder||"";i.required=true;
+  i.style.cssText="width:100%;padding:13px;border:1px solid #dce9f2;border-radius:13px;background:#fff;color:#17364b";
+  w.append(i);wtContent.append(w);return i;
+ };
+ const title=field("اسم القطّة","text","مثلاً: عشاء الشباب");
+ title.maxLength=80;title.autocomplete="off";
+ const pw=document.createElement("label");
+ pw.style.cssText="display:grid;gap:7px;margin:10px 0;color:#31556d;font-size:13px;font-weight:700";
+ pw.append(node("span","","اختر المكان"));
+ const sel=document.createElement("select");
+ sel.style.cssText="width:100%;padding:13px;border:1px solid #dce9f2;border-radius:13px;background:#fff;color:#17364b";
+ const ph=document.createElement("option");ph.value="";ph.textContent=places.length?"اختر المكان":"ما فيه أماكن محمّلة حالياً، انتظر اكتمال البحث ثم افتح النموذج";
+ sel.append(ph);
+ [...places].sort((a,b)=>a.name.localeCompare(b.name,"ar")).forEach(p=>{
+  const o=document.createElement("option");o.value=p.name;o.textContent=p.name+(p.address?" · "+p.address:"");sel.append(o);
+ });
+ pw.append(sel);wtContent.append(pw);
+ const amount=field("المبلغ المطلوب (ريال)","number","مثلاً: 240");amount.min="1";amount.step="0.01";
+ const date=field("التاريخ","date");
+ const now=new Date();date.min=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+ const time=field("الوقت","time");time.step="900";
+ const status=wtText("التحويلات تتم خارج الموقع، وصاحب القطّة يؤكد استلام كل دفعة يدوياً.");
+ const save=wtButton("إنشاء القطّة",async()=>{
+  const cleanTitle=title.value.trim(),place=sel.value,total=Number(amount.value);
+  if(cleanTitle.length<2){status.textContent="اكتب اسم القطّة (حرفين على الأقل).";title.focus();return}
+  if(!place){status.textContent="اختر المكان من القائمة.";sel.focus();return}
+  if(!amount.value||!Number.isFinite(total)||total<=0){status.textContent="أدخل مبلغاً صحيحاً.";amount.focus();return}
+  if(!date.value||!time.value){status.textContent="حدد التاريخ والوقت.";return}
+  const starts=new Date(date.value+"T"+time.value);
+  if(!Number.isFinite(starts.getTime())||starts<=new Date()){status.textContent="اختر موعداً في المستقبل.";return}
+  save.disabled=true;save.textContent="جاري إنشاء القطّة...";
+  status.textContent="نتأكد من حفظ القطّة...";
+  try{
+   const id=await tripCall("wain_create_pot",{p_title:cleanTitle,p_place_name:place,p_total_amount:total,p_starts_at:starts.toISOString()});
+   if(!id)throw Error("وصل رد من قاعدة البيانات بدون رقم القطّة.");
+   await showPot(id);
+  }catch(e){
+   status.textContent="تعذر إنشاء القطّة: "+(e?.message||"خطأ غير معروف");
+  }finally{
+   save.disabled=false;save.textContent="إنشاء القطّة";
+  }
+ });
+}
 async function showPot(id){if(!user)return tripLogin();wtOpen("تفاصيل القطّة");wtText("جاري تحميل التفاصيل...");try{const d=await tripCall("wain_get_pot",{p_id:id});if(!d)return wtText("القطّة غير موجودة.");const p=d.pot,paid=Number(d.paid_total||0),total=Number(p.total_amount||0),remaining=Number(d.remaining||0),payments=d.payments||[];wtContent.replaceChildren();wtText(p.title);wtText("المكان: "+p.place_name);wtText("الموعد: "+new Date(p.starts_at).toLocaleString("ar-SA"));wtText("المبلغ المطلوب: "+total.toLocaleString("ar-SA")+" ريال");wtText("المبلغ المؤكد: "+paid.toLocaleString("ar-SA")+" ريال");wtText("المتبقي: "+remaining.toLocaleString("ar-SA")+" ريال");const bar=document.createElement("div");bar.style.cssText="height:10px;background:#e7f1f7;border-radius:99px;overflow:hidden;margin:10px 0 16px";const fill=document.createElement("div");fill.style.cssText="height:100%;width:"+Math.min(100,total?paid/total*100:0)+"%;background:linear-gradient(90deg,#39a9df,#147fae);border-radius:99px";bar.append(fill);wtContent.append(bar);if(remaining<=0)wtText("اكتمل مبلغ القطّة!");else if(!d.is_owner){const amount=document.createElement("input");amount.type="number";amount.min="0.01";amount.max=remaining;amount.step="0.01";amount.placeholder="المبلغ اللي حولته";amount.style.cssText="width:100%;padding:13px;border:1px solid #dce9f2;border-radius:13px;margin:8px 0";wtContent.append(amount);wtButton("سجل دفعتك بعد التحويل",async()=>{if(!Number(amount.value)||Number(amount.value)<=0)return wtText("أدخل مبلغاً صحيحاً.");try{await tripCall("wain_add_pot_payment",{p_pot_id:id,p_amount:Number(amount.value)});showPot(id)}catch(e){wtText("تعذر تسجيل الدفعة: "+e.message)}});wtText("سجّل المبلغ بعد ما تحوّله لصاحب القطّة. بتظل الدفعة معلّقة لين يؤكدها.")}else{wtText("طلبات الدفع:");if(!payments.length)wtText("ما فيه دفعات مسجلة حتى الآن.");payments.forEach(x=>{wtText(Number(x.amount).toLocaleString("ar-SA")+" ريال · "+(x.status==="confirmed"?"تم التأكيد":"بانتظار التأكيد"));if(x.status==="pending")wtButton("تأكيد استلام الدفعة",async()=>{try{await tripCall("wain_confirm_pot_payment",{p_payment_id:x.id});showPot(id)}catch(e){wtText("تعذر تأكيد الدفعة: "+e.message)}})})}wtButton("مشاركة القطّة",async()=>{const u=new URL(location.href);u.searchParams.set("pot",id);try{if(navigator.share){await navigator.share({title:p.title,text:"شارك في قطّة WAIN",url:u.toString()});return}await navigator.clipboard.writeText(u.toString());wtText("تم نسخ رابط القطّة.")}catch(e){if(e.name!=="AbortError")wtText("ما قدرنا ننسخ الرابط: "+e.message)}});wtButton("رجوع للقطّات",showPots)}catch(e){wtContent.replaceChildren();wtText("تعذر تحميل القطّة: "+e.message)}}
 
 $("wtTrips").onclick=showTrips;$("wtInvitations").onclick=showInvitations;$("wtPots").onclick=showPots;$("wtCreateTrip").onclick=async()=>{if(!user&&sb){const r=await sb.auth.getSession();user=r.data?.session?.user||null}if(!user)return tripLogin();newTrip("split")};
