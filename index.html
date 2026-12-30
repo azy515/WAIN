@@ -127,8 +127,8 @@ const sb=window.supabase?.createClient?window.supabase.createClient(SB_URL,SB_KE
 const endpoints=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
 function updateClock(){const d=new Date();$("siteClock").textContent=d.toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"});}
 updateClock();setInterval(updateClock,15000);
-async function checkServer(){const el=$("serverState"),label=el?.querySelector("b");if(!el||!label)return;el.className="server-state";label.textContent="جاري الفحص";const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);try{const r=await fetch(SB_URL+"/rest/v1/",{method:"GET",headers:{apikey:SB_KEY,Accept:"application/openapi+json"},signal:controller.signal,cache:"no-store"});if(!r.ok)throw Error("status "+r.status);el.className="server-state online";label.textContent="الخادم متصل";}catch(e){el.className="server-state offline";label.textContent="الاتصال غير متاح";}finally{clearTimeout(timer);}}
-checkServer();setInterval(checkServer,45000);
+let serverCheckRunning=false;async function checkServer(){const el=$("serverState"),label=el?.querySelector("b");if(!el||!label||serverCheckRunning)return;serverCheckRunning=true;el.className="server-state";label.textContent="جارٍ التحقق";try{const request=fetch(SB_URL+"/auth/v1/health",{method:"GET",headers:{apikey:SB_KEY},cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return true;});const timeout=new Promise((_,reject)=>setTimeout(()=>reject(Error("timeout")),7000));await Promise.race([request,timeout]);el.className="server-state online";label.textContent="الخادم متصل";}catch(e){el.className="server-state offline";label.textContent="تعذر التحقق من الاتصال";}finally{serverCheckRunning=false;}}
+checkServer();setInterval(checkServer,60000);
 let pendingInviteCode=new URL(location.href).searchParams.get("invite");
 let deferredInstallPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e});
 
