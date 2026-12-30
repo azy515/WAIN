@@ -91,6 +91,8 @@ header{height:74px;position:sticky;top:0;z-index:40;background:#ffffffdf;backdro
 @keyframes companionBob{50%{translate:0 -5px}}
 @media(max-width:620px){.wain-companion{right:11px;bottom:82px}.wain-companion-button{width:52px;height:52px;border-radius:19px;font-size:24px}.wain-companion-bubble{font-size:11px;max-width:245px}}
 @media(prefers-reduced-motion:reduce){.wain-companion-button{animation:none}.wain-companion-bubble{transition:none}}
+
+.assistant-chat{display:grid;gap:10px;min-height:300px}.assistant-chat-feed{display:flex;flex-direction:column;gap:9px;max-height:48vh;overflow:auto;padding:4px 2px;scroll-behavior:smooth}.assistant-bubble{max-width:88%;padding:11px 14px;border-radius:16px;background:#eef7fc;color:#23465d;line-height:1.65;font-size:13px;align-self:flex-start;white-space:pre-wrap}.assistant-bubble.user{background:#1689bd;color:white;align-self:flex-end;border-bottom-right-radius:5px}.assistant-chat-composer{display:flex;gap:7px;position:sticky;bottom:0;background:#fff;padding-top:8px}.assistant-chat-composer input{flex:1;min-width:0;margin:0!important}.assistant-chat-composer .assistant-send{padding:10px 16px;background:#1689bd;color:#fff;border-radius:12px;font-weight:700}.assistant-chat-place{display:grid;gap:7px;border:1px solid #dfedf5;border-radius:15px;padding:12px;background:#fff}.assistant-chat-place p{margin:0;color:#71869a;font-size:12px}.assistant-chat-place a{font-size:12px;color:#147fae;text-decoration:underline}.assistant-chat-place .btn{justify-self:start}
 </style>
 </head>
 <body>
@@ -165,32 +167,63 @@ async function loadCardRating(p,meta){if(!sb)return;const {data,error}=await sb.
 async function toggleFav(p){if(!user){notify("سجل دخولك عشان تحفظ الأماكن في مفضلتك.");modal("authModal",true);return}const saved=favorites.includes(p.id);if(user&&sb){const q=saved?sb.from("favorites").delete().eq("user_id",user.id).eq("place_id",p.id):sb.from("favorites").insert({user_id:user.id,place_id:p.id});const {error}=await q;if(error){notify("تعذر تحديث المفضلة. "+error.message);return}}favorites=saved?favorites.filter(x=>x!==p.id):[...favorites,p.id];try{localStorage.setItem("wain-favorites",JSON.stringify(favorites))}catch{}setFavCount();render();notify(saved?"أزلنا المكان من المفضلة":user?"أضفناه إلى مفضلتك":"حُفظ على هذا الجهاز. سجّل الدخول لمزامنة المفضلة")}
 function openWainAssistant(){
  wtOpen("مساعد WAIN");
- wtText("قل لي وش ودك تسوي، وأنا أرتب لك اقتراحات من الأماكن المتاحة حولك.");
- const wrap=node("div","assistant-form");
- const askLabel=node("label","","وش جوّك اليوم؟"),kind=document.createElement("select");
- [["all","أي اقتراح"],["food","قهوة أو أكل"],["nature","مكان هادي أو طبيعة"],["fun","ترفيه وألعاب"],["culture","ثقافة ومعالم"],["shopping","تسوّق"],["sport","رياضة"]].forEach(([v,l])=>kind.append(new Option(l,v)));
- askLabel.append(kind);wrap.append(askLabel);
- const whoLabel=node("label","","مع مين؟"),who=document.createElement("select");
- [["all","ما يفرق"],["friends","أصحابي"],["family","العائلة"],["solo","لحالي"],["date","طلعة هادئة"]].forEach(([v,l])=>who.append(new Option(l,v)));
- whoLabel.append(who);wrap.append(whoLabel);
- const budgetLabel=node("label","","ميزانيتك؟"),budget=document.createElement("select");
- [["all","مفتوحة"],["low","اقتصادي"],["mid","متوسط"]].forEach(([v,l])=>budget.append(new Option(l,v)));
- budgetLabel.append(budget);wrap.append(budgetLabel);
- const extraLabel=node("label","","أي تفاصيل إضافية؟ (اختياري)"),extra=document.createElement("input");extra.placeholder="مثلاً: مكان مو زحمة أو جلسات خارجية";extra.maxLength=100;extraLabel.append(extra);wrap.append(extraLabel);wtContent.append(wrap);
- const result=node("div","assistant-results");wtContent.append(result);
- wtButton("اقترح لي أماكن",()=>{
-  const pool=places.filter(p=>(kind.value==="all"||p.category===kind.value)&& (who.value==="all"||audienceFor(p).includes(who.value)));
-  const ranked=pool.map(p=>({p,d:km(center.lat,center.lon,p.lat,p.lon)})).sort((a,b)=>a.d-b.d).slice(0,5);
-  result.replaceChildren();
-  if(!ranked.length){result.append(node("p","hint","ما حصلت أماكن تطابق طلبك في النتائج الحالية. جرّب خيارًا أوسع أو حدّث الأماكن أولاً."));return}
-  result.append(node("p","hint","رتبتها حسب قربها وتوافق تصنيفها مع طلبك. هذه اقتراحات أولية وليست تقييمًا عالميًا."));
+ const chat=node("div","assistant-chat");
+ const feed=node("div","assistant-chat-feed");
+ const composer=node("form","assistant-chat-composer");
+ const input=document.createElement("input");
+ input.type="text";input.maxLength=240;input.placeholder="مثلاً: أبي كوفي هادي مع أصحابي وميزانيتي ١٠٠ ريال";
+ input.setAttribute("aria-label","اكتب طلبك");
+ const send=node("button","assistant-send","إرسال");send.type="submit";
+ composer.append(input,send);chat.append(feed,composer);wtContent.append(chat);
+ const prefs={category:"all",audience:"all",budget:"all",extra:""};
+ const say=(message,who="bot")=>{const bubble=node("div","assistant-bubble "+who,message);feed.append(bubble);feed.scrollTop=feed.scrollHeight;return bubble};
+ const detect=(q)=>{
+  const t=q.toLowerCase();
+  if(/قهو|كوفي|مطعم|أكل|فطور|عشاء|غدا|برجر|بيتزا/.test(t))prefs.category="food";
+  else if(/حديق|طبيع|ممشى|بحر|جلسة|هادي|هدوء|بر|منتزه/.test(t))prefs.category="nature";
+  else if(/ترفيه|ألعاب|لعب|بولين|سينما|ملاهي|نشاط/.test(t))prefs.category="fun";
+  else if(/ثقاف|متحف|تاريخ|معلم/.test(t))prefs.category="culture";
+  else if(/تسوق|مول|سوق/.test(t))prefs.category="shopping";
+  else if(/رياض|ملعب|رياضة|بادل|كرة/.test(t))prefs.category="sport";
+  if(/أصحاب|اصحاب|أصدقاء|اصدقاء|شباب|خوي|اخويا/.test(t))prefs.audience="friends";
+  else if(/العائلة|أهلي|اهلي|الأهل|الاهل|أطفال|اطفال|أمي|امي|أبوي|ابوي/.test(t))prefs.audience="family";
+  else if(/لحالي|لوحدي|بنفسي|وحدي/.test(t))prefs.audience="solo";
+  else if(/هادئ|هادية|رومانسي|شخصين/.test(t))prefs.audience="date";
+  if(/اقتصادي|رخيص|رخيصة|قليل|بأقل|اقل|ميزانية محدودة/.test(t))prefs.budget="low";
+  else if(/متوسط|معقول/.test(t))prefs.budget="mid";
+  else if(/مفتوح|ما تفرق الميزانية/.test(t))prefs.budget="all";
+  const amount=t.match(/(?:١|1)?\d{1,3}\s*(?:ريال|ر\.س|sar)/i);
+  if(amount){const n=parseInt(amount[0].replace(/[^0-9١٢٣٤٥٦٧٨٩]/g,"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[١-٩]/g,d=>"١٢٣٤٥٦٧٨٩".indexOf(d)+1),10);if(n<=60)prefs.budget="low";else if(n<=180)prefs.budget="mid";}
+  prefs.extra=q;
+ };
+ const recommend=(q)=>{
+  const pool=places.filter(p=>(prefs.category==="all"||p.category===prefs.category)&&(prefs.audience==="all"||audienceFor(p).includes(prefs.audience)));
+  const ranked=pool.map(p=>({p,d:km(center.lat,center.lon,p.lat,p.lon)})).sort((a,b)=>a.d-b.d).slice(0,4);
+  const labels={food:"قهوة أو أكل",nature:"طبيعة وأماكن هادئة",fun:"ترفيه",culture:"ثقافة ومعالم",shopping:"تسوّق",sport:"رياضة",all:"مختلف الأماكن"};
+  const who={friends:"أصحابك",family:"العائلة",solo:"طلعة لحالك",date:"طلعة هادئة",all:"أي مجموعة"};
+  say("فهمت عليك: "+(labels[prefs.category]||"طلعة متنوعة")+"، "+who[prefs.audience]+". "+(prefs.budget==="low"?"وبحاول أراعي الميزانية الاقتصادية.":prefs.budget==="mid"?"وبراعي الميزانية المتوسطة.":""));
+  if(!ranked.length){say("ما لقيت أماكن تطابق وصفك ضمن الأماكن المحمّلة حاليًا. جرّب توسّع نوع المكان أو قل لي طلب ثاني.");return}
+  say("هذي أقرب الخيارات المتاحة، مرتبة حسب القرب والتصنيف:");
   ranked.forEach(({p,d})=>{
-   const card=node("article","reviewrow"),head=node("strong","",p.name),why=node("p","",definitions[p.category].label+" · "+(d<1?Math.round(d*1000)+" متر تقريبًا":d.toFixed(1)+" كم تقريبًا")+(extra.value.trim()?" · راجع تفاصيل المكان للتأكد من: "+extra.value.trim():""));
-   const global=node("a","","تحقق من تقييمه العالمي في Google Maps");global.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.name+" "+(p.address||""));global.target="_blank";global.rel="noopener noreferrer";
-   const open=node("button","btn","تفاصيل المكان");open.type="button";open.addEventListener("click",()=>showDetails(p));card.append(head,why,global,open);result.append(card);
+   const card=node("article","assistant-chat-place");
+   const title=node("strong","",p.name);
+   const distance=node("span","",d<1?Math.round(d*1000)+" متر تقريبًا":d.toFixed(1)+" كم تقريبًا");
+   const reason=node("p","",definitions[p.category].label+" · "+distance.textContent);
+   const maps=node("a","","التقييم والمراجعات العالمية في Google Maps");
+   maps.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.name+" "+(p.address||""));maps.target="_blank";maps.rel="noopener noreferrer";
+   const details=node("button","btn","تفاصيل المكان");details.type="button";details.addEventListener("click",()=>showDetails(p));
+   card.append(title,reason,maps,details);feed.append(card);
   });
- });
- wtText("تنبيه: بدون مفتاح خدمة تقييمات خارجية، ما نقدر نعرض رقم Google العالمي داخل WAIN بشكل موثوق. تقدر تفتح صفحة المكان في Google Maps وتشوف تقييمه ومراجعاته مباشرة.");
+  feed.scrollTop=feed.scrollHeight;
+ };
+ const submit=(event)=>{
+  event.preventDefault();const q=input.value.trim();if(!q)return;
+  say(q,"user");input.value="";detect(q);recommend(q);
+ };
+ composer.addEventListener("submit",submit);
+ say("هلا! أنا مساعد WAIN 👋 اكتب لي وش ودك تسوي، ومع مين، وكم ميزانيتك. تقدر تتكلم معي بشكل طبيعي، وإذا غيرت رأيك اكتب طلبك الجديد.");
+ say("مثال: أبي مكان حلو أروح له مع أصحابي، ميزانيتنا ١٠٠ ريال.");
+ input.focus();
 }
 function info(label,value){const box=node("div","detailitem");box.append(node("small","",label),node("b","",value||"غير متوفر في بيانات المصدر"));return box}
 async function showDetails(p){$("detailTitle").textContent=p.name;const root=$("detailContent");root.replaceChildren();const hero=node("div","detailhero");const placeholder=node("span","",definitions[p.category].icon);hero.append(placeholder);root.append(hero);loadPlacePhoto(p,hero,placeholder);const grid=node("div","detailgrid");grid.append(info("التصنيف",definitions[p.category].label),info("العنوان",p.address),info("المسافة",km(center.lat,center.lon,p.lat,p.lon).toFixed(1)+" كم تقريبًا"),info("نوع الطلعة المقترح",audienceLabels(p).join("، ")),info("ساعات العمل",p.opening),info("نوع المأكولات",p.cuisine),info("الهاتف",p.phone),info("الموقع الإلكتروني",p.website));root.append(grid);if(p.description)root.append(node("p","hint",p.description));const links=node("div","actions"),globalRating=node("a","","شوف التقييم العالمي في Google Maps");globalRating.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.name+" "+(p.address||""));globalRating.target="_blank";globalRating.rel="noopener noreferrer";links.append(globalRating);const map=node("a","","افتح الاتجاهات في الخرائط");map.href="https://www.google.com/maps/dir/?api=1&destination="+p.lat+","+p.lon;map.target="_blank";map.rel="noopener noreferrer";const osm=node("a","","مصدر بيانات المكان");osm.href="https://www.openstreetmap.org/"+p.id.replace("osm-","").replace(/-(\d+)$/, "/$1");osm.target="_blank";osm.rel="noopener noreferrer";links.append(map,osm);root.append(links);const photoTitle=node("p","hint","صور المكان: إذا أضافها المصدر ستظهر هنا.");root.append(photoTitle);const photoLink=node("a","","ابحث عن صور المكان");photoLink.href="https://www.google.com/search?tbm=isch&q="+encodeURIComponent(p.name+" "+(p.address||"الرياض"));photoLink.target="_blank";photoLink.rel="noopener noreferrer";root.append(photoLink);const weatherBtn=node("button","btn primary","اعرف الطقس في هذا المكان");weatherBtn.addEventListener("click",()=>showWeather(p.lat,p.lon,p.name));root.append(weatherBtn);modal("detailModal",true)}
