@@ -5,7 +5,8 @@ alter table public.wain_trips
   add column if not exists place_name text,
   add column if not exists invite_code text,
   add column if not exists place_lat double precision,
-  add column if not exists place_lon double precision;
+  add column if not exists place_lon double precision,
+  add column if not exists pot_id uuid references public.wain_pots(id) on delete set null;
 
 update public.wain_trips
 set invite_code = replace(gen_random_uuid()::text, '-', '')
@@ -156,9 +157,6 @@ grant execute on function public.wain_list_notifications() to authenticated;
 grant execute on function public.wain_mark_notification_read(uuid) to authenticated;
 
 -- Optional pot attached to a group outing.
-alter table public.wain_trips
-  add column if not exists pot_id uuid references public.wain_pots(id) on delete set null;
-
 create or replace function public.wain_create_trip_with_pot(
   p_title text,p_starts timestamptz,p_place_name text,
   p_place_lat double precision,p_place_lon double precision,p_total_amount numeric
