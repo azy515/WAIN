@@ -314,7 +314,7 @@ const $=id=>document.getElementById(id), DEFAULT={lat:24.7136,lon:46.6753,label:
 const SB_URL="https://lmjnvwyxmugxywtraaqk.supabase.co",SB_KEY="sb_publishable_Mx5c-pMfenY3nU7J1r8wzQ_yZCqjw-Q";
 const sb=window.supabase?.createClient?window.supabase.createClient(SB_URL,SB_KEY):null;
 const endpoints=["https://overpass.private.coffee/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
-function updateClock(){const d=new Date();$("siteClock").textContent=d.toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"});}
+function updateClock(){const d=new Date();$("siteClock").textContent=new Intl.DateTimeFormat("ar-SA",{timeZone:"Asia/Riyadh",hour:"2-digit",minute:"2-digit",hour12:true}).format(d); }
 updateClock();setInterval(updateClock,15000);
 
 let pendingInviteCode=new URL(location.href).searchParams.get("invite");
