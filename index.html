@@ -214,6 +214,51 @@ header .site-clock{display:flex!important;visibility:visible!important;opacity:1
 :root[data-wain-theme="dark"] .wain-tools{background:#142331f2!important;border-color:#344b5d!important}
 :root[data-wain-theme="dark"] .tool-link{color:#d9e8f2!important}
 @media(prefers-reduced-motion:reduce){:root[data-wain-theme="dark"] *{transition:none!important}}
+
+/* Settings panel: structured controls and smooth, accessible transitions */
+.wain-panel .wt-dialog{max-height:min(88vh,820px);overflow-y:auto;overscroll-behavior:contain}
+#wtContent.settings-content{gap:15px}
+.settings-intro{padding:15px 17px;border-radius:18px;background:linear-gradient(120deg,#e9f7ff,#f8fcff);border:1px solid #dceef8}
+.settings-eyebrow{font-size:11px;font-weight:900;color:#1688b9}
+.settings-intro p{margin:5px 0 0!important;padding:0!important;background:transparent!important;color:#587489!important}
+.settings-section{padding:16px;border:1px solid #e1edf5;border-radius:19px;background:#ffffffd9;display:grid;gap:13px}
+.settings-section-head{display:flex;align-items:center;gap:11px}
+.settings-section-head>span{width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:#e9f7ff;color:#1688b9;font-size:20px}
+.settings-section-head h3{margin:0;color:#17384f;font-size:15px}
+.settings-section-head p{margin:3px 0 0!important;padding:0!important;background:transparent!important;color:#71899a!important;font-size:11px!important}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border-radius:15px;background:#f6fbfe;border:1px solid #e6f0f6;transition:background .25s,border-color .25s,transform .25s}
+.settings-row.settings-changed{background:#eaf8ff;border-color:#75c8eb;transform:scale(.99)}
+.settings-copy{display:grid;gap:4px;min-width:0}
+.settings-copy strong{font-size:12px;color:#23465d}
+.settings-copy small{font-size:10px;line-height:1.6;color:#7890a1}
+#wtContent .settings-select{width:auto;min-width:135px;max-width:48%;min-height:42px;margin:0;padding:9px 30px 9px 10px;border-radius:12px;font-size:11px;font-weight:700}
+.settings-glass-row{align-items:flex-start;flex-direction:column}
+.settings-range-wrap{width:100%;display:flex;align-items:center;gap:12px}
+#wtContent .settings-range-wrap input[type=range]{flex:1;width:100%;min-width:0;height:7px;padding:0;margin:0;accent-color:#249bd0;border:0;background:transparent;box-shadow:none}
+.settings-range-value{min-width:47px;text-align:center;padding:6px 8px;border-radius:9px;background:#e6f5fd;color:#147fae;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums}
+.settings-note{margin:0!important;padding:0 2px!important;background:transparent!important;color:#8095a4!important;font-size:10px!important}
+.settings-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#wtContent .settings-action{min-height:68px;display:flex;align-items:center;gap:9px;padding:10px;border:1px solid #e3eef5;border-radius:14px;background:#fbfdff;color:#31556d;text-align:right;transition:transform .22s,border-color .22s,background .22s,box-shadow .22s}
+#wtContent .settings-action:first-of-type{background:#fbfdff;color:#31556d;border-color:#e3eef5;box-shadow:none;text-align:right}
+#wtContent .settings-action:hover{transform:translateY(-3px);border-color:#8bcde9;background:#f0f9ff;box-shadow:0 8px 20px #1c577015}
+.settings-action-icon{flex:none;width:33px;height:33px;display:grid;place-items:center;border-radius:11px;background:#eaf7ff;font-size:16px}
+.settings-action-copy{display:grid;gap:3px;min-width:0;flex:1}
+.settings-action-copy strong{font-size:11px;color:#23465d}
+.settings-action-copy small{font-size:9px;line-height:1.5;color:#8195a4;font-weight:500}
+.settings-action-arrow{color:#2698c8;font-size:15px}
+.settings-plus-note{margin:0!important;padding:12px 14px!important;border-radius:13px;background:#f5f8fa!important;color:#718797!important;font-size:10px!important}
+html.wain-theme-transition,html.wain-theme-transition body,html.wain-theme-transition body *{transition:background-color .55s ease,color .45s ease,border-color .45s ease,box-shadow .45s ease!important}
+:root[data-wain-theme="dark"] .settings-intro{background:linear-gradient(120deg,#1c3547,#172735);border-color:#30495c}
+:root[data-wain-theme="dark"] .settings-intro p,:root[data-wain-theme="dark"] .settings-section-head p{color:#a9bdcc!important}
+:root[data-wain-theme="dark"] .settings-section{background:#192735d9;border-color:#30495c}
+:root[data-wain-theme="dark"] .settings-section-head h3,:root[data-wain-theme="dark"] .settings-copy strong,:root[data-wain-theme="dark"] .settings-action-copy strong{color:#e7f0f7}
+:root[data-wain-theme="dark"] .settings-section-head>span,:root[data-wain-theme="dark"] .settings-action-icon,:root[data-wain-theme="dark"] .settings-range-value{background:#20394a;color:#8bd7fa}
+:root[data-wain-theme="dark"] .settings-row,:root[data-wain-theme="dark"] #wtContent .settings-action{background:#142331;border-color:#30495c;color:#dce9f2}
+:root[data-wain-theme="dark"] #wtContent .settings-action:hover{background:#20394a;border-color:#4b7894}
+:root[data-wain-theme="dark"] .settings-copy small,:root[data-wain-theme="dark"] .settings-action-copy small,:root[data-wain-theme="dark"] .settings-note{color:#a9bdcc!important}
+:root[data-wain-theme="dark"] .settings-plus-note{background:#142331!important;color:#a9bdcc!important}
+@media(max-width:480px){.wain-panel .wt-dialog{padding:23px 15px}.settings-section{padding:12px}.settings-actions{grid-template-columns:1fr}.settings-row{align-items:flex-start}.settings-copy{flex:1}#wtContent .settings-select{max-width:52%;min-width:120px}}
+@media(prefers-reduced-motion:reduce){html.wain-theme-transition,html.wain-theme-transition body,html.wain-theme-transition body *{transition:none!important}.settings-row,.settings-action{transition:none!important}}
 </style></head>
 <body>
 <a class="wain-skip-link" href="#discoverPage">انتقل إلى المحتوى</a>
@@ -529,7 +574,40 @@ $("wtAssistant").onclick=openWainAssistant;$("assistantBack").onclick=()=>{ $("a
 if(tripId){setTimeout(async()=>{if(!user&&sb){const r=await sb.auth.getSession();user=r.data?.session?.user||null}showTrip(tripId)},700)}
 if(inviteCode){setTimeout(async()=>{if(!user&&sb){const r=await sb.auth.getSession();user=r.data?.session?.user||null}showInviteTrip(inviteCode)},750)}
 if(potId){setTimeout(async()=>{if(!user&&sb){const r=await sb.auth.getSession();user=r.data?.session?.user||null}showPot(potId)},900)}
-$("wtSettings").onclick=()=>{wtOpen("إعدادات WAIN");wtText("شفافية شريط Liquid Glass");const r=document.createElement("input");r.type="range";r.min="35";r.max="100";r.value=Number(localStorage.getItem("wainGlass")||78);r.oninput=()=>{document.documentElement.style.setProperty("--glass",r.value/100);localStorage.setItem("wainGlass",r.value)};wtContent.append(r);wtText("لون الخلفية");const theme=document.createElement("select");[["auto","تلقائي حسب وقت الرياض"],["sky","أزرق سماوي"],["white","أبيض"],["lavender","بنفسجي هادئ"],["sand","رملي"],["dark","الوضع الداكن"]].forEach(([v,l])=>theme.append(new Option(l,v)));theme.value=localStorage.getItem("wainTheme")||"auto";theme.onchange=()=>applyTheme(theme.value);wtContent.append(theme);wtText("الوضع التلقائي يغيّر ألوان الخلفية تدريجيًا بين الصباح والنهار والغروب والليل.");wtButton("عرض الأذكار في الصفحة الرئيسية",()=>{wtPanel.hidden=true;document.getElementById("homeAdhkar")?.scrollIntoView({behavior:"smooth",block:"start"})});wtButton("الوقت الحالي",showCurrentTime);wtButton("حالة بث الحرم",()=>{wtPanel.hidden=true;const live=document.getElementById("prayerLiveSection");if(live&&!live.hidden)live.scrollIntoView({behavior:"smooth",block:"center"});else{wtOpen("بث الحرم");wtText("يظهر البث تلقائيًا في الصفحة الرئيسية خلال نافذة وقت الصلاة فقط حسب مواقيت الرياض. إذا لم يظهر الآن، فليس وقت الصلاة المحدد للبث.");}});wtButton("التنبيهات والدعوات",showNotifications);wtText("اشتراك WAIN Plus الشهري والسنوي قيد التجهيز. لن يتم تفعيل أي دفع قبل اختيار بوابة دفع آمنة وإعلان السعر.");wtButton("تثبيت WAIN على الشاشة الرئيسية",async()=>{if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;wtText(choice.outcome==="accepted"?"تم بدء تثبيت WAIN.":"تقدر تثبته لاحقًا من قائمة المتصفح.");return}wtText("على الآيفون: افتح WAIN في Safari، اضغط مشاركة، ثم اختر إضافة إلى الشاشة الرئيسية. على Mac أو Android استخدم خيار تثبيت التطبيق من المتصفح.")})};
+$("wtSettings").onclick=()=>{
+ wtOpen("إعدادات WAIN");
+ wtContent.classList.add("settings-content");
+ const intro=document.createElement("div");intro.className="settings-intro";
+ const eyebrow=document.createElement("span");eyebrow.className="settings-eyebrow";eyebrow.textContent="تجربتك، بطريقتك";
+ const desc=document.createElement("p");desc.textContent="رتّب شكل WAIN وطريقة استخدامك له من مكان واحد.";
+ intro.append(eyebrow,desc);wtContent.append(intro);
+ const appearance=document.createElement("section");appearance.className="settings-section";
+ const head=document.createElement("div");head.className="settings-section-head";head.innerHTML="<span>✦</span><div><h3>المظهر</h3><p>اختر الألوان وشفافية الشريط.</p></div>";appearance.append(head);
+ const themeRow=document.createElement("div");themeRow.className="settings-row";
+ const themeInfo=document.createElement("div");themeInfo.className="settings-copy";themeInfo.innerHTML="<strong>لون الخلفية</strong><small>يتغير التلقائي حسب وقت الرياض.</small>";
+ const theme=document.createElement("select");theme.className="settings-select";theme.setAttribute("aria-label","لون الخلفية");
+ [["auto","تلقائي"],["sky","أزرق سماوي"],["white","أبيض"],["lavender","بنفسجي هادئ"],["sand","رملي"],["dark","الوضع الداكن"]].forEach(([v,l])=>theme.append(new Option(l,v)));
+ theme.value=localStorage.getItem("wainTheme")||"auto";
+ theme.onchange=()=>{document.documentElement.classList.add("wain-theme-transition");applyTheme(theme.value);setTimeout(()=>document.documentElement.classList.remove("wain-theme-transition"),700);themeRow.classList.add("settings-changed");setTimeout(()=>themeRow.classList.remove("settings-changed"),650)};
+ themeRow.append(themeInfo,theme);appearance.append(themeRow);
+ const glassRow=document.createElement("div");glassRow.className="settings-row settings-glass-row";
+ const glassCopy=document.createElement("div");glassCopy.className="settings-copy";glassCopy.innerHTML="<strong>شفافية الشريط السفلي</strong><small>حرّك المؤشر وشوف التغيير مباشرة.</small>";
+ const glassControl=document.createElement("div");glassControl.className="settings-range-wrap";
+ const range=document.createElement("input");range.type="range";range.min="35";range.max="100";range.step="1";range.value=Number(localStorage.getItem("wainGlass")||78);range.setAttribute("aria-label","شفافية الشريط السفلي");
+ const rangeValue=document.createElement("output");rangeValue.className="settings-range-value";rangeValue.textContent=range.value+"%";
+ range.oninput=()=>{document.documentElement.style.setProperty("--glass",range.value/100);localStorage.setItem("wainGlass",range.value);rangeValue.textContent=range.value+"%"};glassControl.append(range,rangeValue);glassRow.append(glassCopy,glassControl);appearance.append(glassRow);
+ const note=document.createElement("p");note.className="settings-note";note.textContent="تقدر تغيّر اختيارك بأي وقت، وWAIN يحفظه تلقائيًا.";appearance.append(note);wtContent.append(appearance);
+ const shortcuts=document.createElement("section");shortcuts.className="settings-section";
+ const sh=document.createElement("div");sh.className="settings-section-head";sh.innerHTML="<span>⌁</span><div><h3>اختصارات سريعة</h3><p>انتقل مباشرة للقسم اللي تحتاجه.</p></div>";shortcuts.append(sh);
+ const actions=document.createElement("div");actions.className="settings-actions";shortcuts.append(actions);wtContent.append(shortcuts);
+ const addAction=(icon,label,sub,fn)=>{const b=document.createElement("button");b.type="button";b.className="settings-action";const ic=document.createElement("span");ic.className="settings-action-icon";ic.textContent=icon;const copy=document.createElement("span");copy.className="settings-action-copy";const strong=document.createElement("strong");strong.textContent=label;const small=document.createElement("small");small.textContent=sub;copy.append(strong,small);const arrow=document.createElement("span");arrow.className="settings-action-arrow";arrow.textContent="←";b.append(ic,copy,arrow);b.onclick=fn;actions.append(b)};
+ addAction("📿","الأذكار","انتقل إلى أذكار الصفحة الرئيسية",()=>{wtPanel.hidden=true;$("homeAdhkar")?.scrollIntoView({behavior:"smooth",block:"start"})});
+ addAction("◷","الوقت الحالي","عرض توقيت الرياض",showCurrentTime);
+ addAction("🕋","بث الحرم","معلومات البث حسب مواقيت الصلاة",()=>{wtPanel.hidden=true;const live=$("prayerLiveSection");if(live&&!live.hidden)live.scrollIntoView({behavior:"smooth",block:"center"});else{wtOpen("بث الحرم");wtText("يظهر البث تلقائيًا في الصفحة الرئيسية خلال نافذة وقت الصلاة فقط حسب مواقيت الرياض. إذا لم يظهر الآن، فليس وقت الصلاة المحدد للبث.")}});
+ addAction("♧","التنبيهات والدعوات","تابع دعواتك وتنبيهاتك",showNotifications);
+ addAction("＋","تثبيت WAIN","أضفه إلى الشاشة الرئيسية",async()=>{if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;wtOpen("تثبيت WAIN");wtText(choice.outcome==="accepted"?"تم بدء تثبيت WAIN.":"تقدر تثبته لاحقًا من قائمة المتصفح.");return}wtOpen("تثبيت WAIN");wtText("على الآيفون: افتح WAIN في Safari، اضغط مشاركة، ثم اختر إضافة إلى الشاشة الرئيسية. على Mac أو Android استخدم خيار تثبيت التطبيق من المتصفح.")});
+ const plus=document.createElement("p");plus.className="settings-plus-note";plus.textContent="WAIN Plus · الاشتراك الشهري والسنوي قيد التجهيز. لن يتم تفعيل أي دفع قبل اختيار بوابة دفع آمنة وإعلان السعر.";wtContent.append(plus);
+};
 const WAIN_THEMES={sky:["#f6faff","#142d42","#39a9df","#e1f4ff88","#e9f5ff99","#8bd8ff"],white:["#ffffff","#142d42","#39a9df","#eaf6ff99","#f0f4ff99","#a6dfff"],lavender:["#f8f6ff","#302b48","#8b7ed8","#e9e2ff99","#f4eaff99","#b7a7ff"],sand:["#faf6ee","#42372a","#c28b4b","#f5e4c899","#fff0d899","#e8bd80"],dark:["#101923","#e7f0f7","#66c7f2","#17334b99","#1b294499","#329acb"],dawn:["#fff6ed","#49394a","#d58b79","#ffe1ceaa","#f7dff099","#f5b28f"],day:["#f1f9ff","#17364b","#42a9d8","#d7efffaa","#e8f5ff99","#8bd8ff"],sunset:["#fff2e9","#49354a","#d58a70","#ffd4bdad","#f3d9edaa","#f2a98c"],night:["#edf2fb","#26334f","#728fca","#d6e0f8aa","#dcd9f7aa","#9eaff0"]};
 function riyadhTimeBand(){const hour=Number(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Riyadh",hour:"2-digit",hourCycle:"h23"}).format(new Date()));return hour>=5&&hour<9?"dawn":hour>=9&&hour<16?"day":hour>=16&&hour<19?"sunset":"night"}
 function applyTheme(theme,save=true){const selected=theme==="auto"?riyadhTimeBand():theme;const vars=WAIN_THEMES[selected]||WAIN_THEMES.sky;const root=document.documentElement;root.dataset.wainTheme=selected==="dark"?"dark":"light";root.style.setProperty("--bg",vars[0]);root.style.setProperty("--ink",vars[1]);root.style.setProperty("--blue",vars[2]);root.style.setProperty("--ambient-a",vars[3]);root.style.setProperty("--ambient-b",vars[4]);root.style.setProperty("--glow-color",vars[5]);document.body.style.background=vars[0];if(save)localStorage.setItem("wainTheme",theme)}
