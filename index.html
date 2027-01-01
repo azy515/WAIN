@@ -263,6 +263,19 @@ html.wain-theme-transition,html.wain-theme-transition body,html.wain-theme-trans
 .hero-art .mascot.wain-scroll-follow{position:fixed;right:clamp(12px,4vw,56px);top:50%;z-index:70;width:clamp(108px,10vw,132px);height:clamp(108px,10vw,132px);margin:0;transition:transform .22s ease,box-shadow .22s ease;filter:drop-shadow(0 12px 22px #1688bb38)}
 @media(max-width:620px){.hero-art .mascot.wain-scroll-follow{right:8px;top:48%;width:94px;height:94px}}
 @media(prefers-reduced-motion:reduce){.hero-art .mascot.wain-scroll-follow{transition:none}}
+
+/* Character reactions: smooth arrival, return, gaze and playful response */
+.hero-art .mascot .face:before{transform:translate(var(--mascot-eye-x,0px),var(--mascot-eye-y,0px));transition:transform .16s ease-out}
+.hero-art .mascot:before,.hero-art .mascot:after{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.hero-art .mascot.wain-scroll-follow{will-change:transform;cursor:pointer;animation:mascot-follow-enter .62s cubic-bezier(.2,.85,.25,1) both}
+.hero-art .mascot.wain-mascot-return{animation:mascot-follow-return .58s cubic-bezier(.2,.75,.25,1) both}
+.hero-art .mascot.wain-mascot-hover:before{transform:rotate(32deg) translateY(-4px)}
+.hero-art .mascot.wain-mascot-hover:after{transform:scaleX(-1) rotate(32deg) translateY(-4px)}
+.hero-art .mascot.wain-mascot-pop{animation:mascot-pop .55s cubic-bezier(.2,.8,.25,1)!important}
+@keyframes mascot-follow-enter{0%{transform:scale(.72) rotate(-9deg);filter:blur(2px);opacity:.55}65%{transform:scale(1.08) rotate(4deg);filter:blur(0);opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes mascot-follow-return{0%{transform:scale(1.08) rotate(4deg)}55%{transform:scale(.94) rotate(-3deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes mascot-pop{0%{transform:scale(1)}35%{transform:scale(1.16) rotate(-7deg)}70%{transform:scale(.94) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
+@media(prefers-reduced-motion:reduce){.hero-art .mascot,.hero-art .mascot:before,.hero-art .mascot:after,.hero-art .mascot .face:before{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -668,12 +681,27 @@ if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.se
 const openAction=new URL(location.href).searchParams.get("open");
 initAuth();loadPlaces();setInterval(()=>{if(user)loadNotificationCount()},45000);
 if(openAction==="trips")setTimeout(showTrips,900);
-if(openAction==="favorites")setTimeout(()=>{if(!user)modal("authModal",true);else switchPage("favoritesPage")},900);
-if(openAction==="create")setTimeout(()=>newTrip("split"),900);
+<script id="wain-original-mascot-follow-script">
+(()=>{const mascot=document.querySelector(".hero-art .mascot"),stage=mascot?.closest(".hero-art");if(!mascot||!stage)return;
+let threshold=0,raf=0,following=false,popTimer=0;
+const measure=()=>{threshold=stage.getBoundingClientRect().top+window.scrollY+Math.min(90,stage.offsetHeight*.3);};
+const animate=(name)=>{mascot.classList.remove(name);void mascot.offsetWidth;mascot.classList.add(name);};
+const update=()=>{raf=0;const shouldFollow=window.scrollY>threshold;if(shouldFollow===following)return;following=shouldFollow;
+if(following){mascot.classList.remove("wain-mascot-return");mascot.classList.add("wain-scroll-follow");animate("wain-scroll-follow");}
+else{mascot.classList.remove("wain-scroll-follow");animate("wain-mascot-return");}
+};
+const gaze=(x,y)=>{const r=mascot.getBoundingClientRect(),dx=Math.max(-1,Math.min(1,(x-(r.left+r.width/2))/180)),dy=Math.max(-1,Math.min(1,(y-(r.top+r.height/2))/180));mascot.style.setProperty("--mascot-eye-x",(dx*3).toFixed(1)+"px");mascot.style.setProperty("--mascot-eye-y",(dy*2).toFixed(1)+"px");};
+window.addEventListener("mousemove",e=>gaze(e.clientX,e.clientY),{passive:true});
+window.addEventListener("pointermove",e=>{if(e.pointerType==="touch")gaze(e.clientX,e.clientY);},{passive:true});
+mascot.addEventListener("pointerenter",()=>mascot.classList.add("wain-mascot-hover"));
+mascot.addEventListener("pointerleave",()=>mascot.classList.remove("wain-mascot-hover"));
+mascot.addEventListener("click",()=>{animate("wain-mascot-pop");clearTimeout(popTimer);popTimer=setTimeout(()=>mascot.classList.remove("wain-mascot-pop"),620);});
+mascot.addEventListener("animationend",e=>{if(e.animationName==="mascot-follow-return")mascot.classList.remove("wain-mascot-return");});
+measure();window.addEventListener("resize",()=>{measure();update();},{passive:true});
+window.addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
+window.addEventListener("load",()=>{measure();update();},{once:true});
 })();
-</script>
-
-<script>(()=>{const home=document.getElementById("homeAdhkar"),detail=document.getElementById("adhkarDetailPage"),title=document.getElementById("adhkarDetailTitle"),subtitle=document.getElementById("adhkarDetailSubtitle");if(!home||!detail)return;const info={morning:["أذكار الصباح","أذكار تقرأها في بداية يومك."],evening:["أذكار المساء","أذكار تقرأها في المساء."],leaving:["أذكار الخروج من المنزل","دعاء وأذكار الخروج من البيت."],various:["أذكار متنوعة","تسبيح واستغفار وذكر لله."]};function open(id){const item=info[id];if(!item)return;home.hidden=true;detail.hidden=false;title.textContent=item[0];subtitle.textContent=item[1];detail.querySelectorAll("[data-adhkar-detail]").forEach(el=>el.hidden=el.dataset.adhkarDetail!==id);detail.scrollIntoView({behavior:"smooth",block:"start"});}function back(){detail.hidden=true;home.hidden=false;home.scrollIntoView({behavior:"smooth",block:"start"});}home.querySelectorAll("[data-adhkar-open]").forEach(btn=>btn.addEventListener("click",()=>open(btn.dataset.adhkarOpen)));document.getElementById("adhkarBack")?.addEventListener("click",back);})();</script>
+</script>xtContent=item[0];subtitle.textContent=item[1];detail.querySelectorAll("[data-adhkar-detail]").forEach(el=>el.hidden=el.dataset.adhkarDetail!==id);detail.scrollIntoView({behavior:"smooth",block:"start"});}function back(){detail.hidden=true;home.hidden=false;home.scrollIntoView({behavior:"smooth",block:"start"});}home.querySelectorAll("[data-adhkar-open]").forEach(btn=>btn.addEventListener("click",()=>open(btn.dataset.adhkarOpen)));document.getElementById("adhkarBack")?.addEventListener("click",back);})();</script>
 
 <script>
 (()=>{const intro=document.getElementById("wainIntro");if(!intro)return;const finish=()=>intro.classList.add("is-hidden");window.setTimeout(finish,1750);intro.addEventListener("click",finish,{once:true});})();
