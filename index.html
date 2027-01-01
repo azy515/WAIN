@@ -681,6 +681,8 @@ if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.se
 const openAction=new URL(location.href).searchParams.get("open");
 initAuth();loadPlaces();setInterval(()=>{if(user)loadNotificationCount()},45000);
 if(openAction==="trips")setTimeout(showTrips,900);
+
+})();
 </script>
 
 <script id="wain-adhkar-navigation-script">
