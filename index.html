@@ -259,7 +259,24 @@ html.wain-theme-transition,html.wain-theme-transition body,html.wain-theme-trans
 :root[data-wain-theme="dark"] .settings-plus-note{background:#142331!important;color:#a9bdcc!important}
 @media(max-width:480px){.wain-panel .wt-dialog{padding:23px 15px}.settings-section{padding:12px}.settings-actions{grid-template-columns:1fr}.settings-row{align-items:flex-start}.settings-copy{flex:1}#wtContent .settings-select{max-width:52%;min-width:120px}}
 @media(prefers-reduced-motion:reduce){html.wain-theme-transition,html.wain-theme-transition body,html.wain-theme-transition body *{transition:none!important}.settings-row,.settings-action{transition:none!important}}
-</style></head>
+</style><style id="wain-companion-walk-style">
+.wain-companion{will-change:transform;transition:transform .22s ease-out}
+.wain-companion-button{overflow:visible}
+.wain-walker{width:42px;height:48px;overflow:visible;display:block;animation:walker-idle 2.8s ease-in-out infinite;transform-origin:50% 90%}
+.wain-companion.is-walking .wain-walker{animation:walker-bounce .22s ease-in-out infinite alternate}
+.wain-companion.is-walking .walker-leg-left{transform-origin:22px 50px;animation:walker-step-left .22s ease-in-out infinite alternate}
+.wain-companion.is-walking .walker-leg-right{transform-origin:42px 50px;animation:walker-step-right .22s ease-in-out infinite alternate}
+.wain-companion.is-walking .walker-arm-left{transform-origin:19px 36px;animation:walker-arm-left .22s ease-in-out infinite alternate}
+.wain-companion.is-walking .walker-arm-right{transform-origin:45px 36px;animation:walker-arm-right .22s ease-in-out infinite alternate}
+@keyframes walker-idle{50%{transform:translateY(-3px) rotate(-2deg)}}
+@keyframes walker-bounce{to{transform:translateY(-3px) rotate(2deg)}}
+@keyframes walker-step-left{to{transform:rotate(24deg)}}
+@keyframes walker-step-right{to{transform:rotate(-24deg)}}
+@keyframes walker-arm-left{to{transform:rotate(-18deg)}}
+@keyframes walker-arm-right{to{transform:rotate(18deg)}}
+@media(prefers-reduced-motion:reduce){.wain-companion,.wain-walker,.wain-companion.is-walking .wain-walker,.wain-companion.is-walking .walker-leg-left,.wain-companion.is-walking .walker-leg-right,.wain-companion.is-walking .walker-arm-left,.wain-companion.is-walking .walker-arm-right{animation:none!important;transition:none!important}}
+</style>
+</head>
 <body>
 <a class="wain-skip-link" href="#discoverPage">انتقل إلى المحتوى</a>
 <div id="wainIntro" class="wain-intro" aria-label="WAIN"><div class="wain-intro-mark">WAIN<span>.</span></div><div class="wain-intro-line"></div><p>وين تروح؟</p></div>
@@ -674,6 +691,28 @@ if(openAction==="create")setTimeout(()=>newTrip("split"),900);
 </script>
 <div class="wain-companion" id="wainCompanion" aria-live="polite">
  <div class="wain-companion-bubble" id="wainCompanionBubble">أنا معك في كل صفحة من WAIN.</div>
- <button class="wain-companion-button mascot-tap" id="wainCompanionButton" type="button" aria-label="تحدث مع شخصية WAIN">👋</button>
+ <button class="wain-companion-button mascot-tap" id="wainCompanionButton" type="button" aria-label="تحدث مع شخصية WAIN">
+   <svg class="wain-walker" viewBox="0 0 64 72" aria-hidden="true">
+    <ellipse cx="32" cy="67" rx="17" ry="3.5" fill="#155b7b" opacity=".16"/>
+    <path class="walker-arm walker-arm-left" d="M19 36 11 47" fill="none" stroke="#167eaa" stroke-width="6" stroke-linecap="round"/>
+    <path class="walker-arm walker-arm-right" d="M45 36 53 45" fill="none" stroke="#167eaa" stroke-width="6" stroke-linecap="round"/>
+    <path d="M21 31Q32 26 43 31L45 52Q32 58 19 52Z" fill="#35a9dc"/>
+    <path d="M22 50 19 62" class="walker-leg walker-leg-left" fill="none" stroke="#174c68" stroke-width="6" stroke-linecap="round"/>
+    <path d="M42 50 45 62" class="walker-leg walker-leg-right" fill="none" stroke="#174c68" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="32" cy="19" r="14" fill="#ffd8b5"/>
+    <path d="M19 17Q19 4 32 4Q45 4 46 17Q39 11 32 12Q25 11 19 17Z" fill="#174c68"/>
+    <circle cx="27" cy="20" r="1.7" fill="#173b52"/><circle cx="37" cy="20" r="1.7" fill="#173b52"/>
+    <path d="M28 26Q32 29 36 26" fill="none" stroke="#b96b60" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="21" cy="24" r="2.2" fill="#f3a5a0" opacity=".8"/><circle cx="43" cy="24" r="2.2" fill="#f3a5a0" opacity=".8"/>
+   </svg>
+  </button>
 </div>
+<script id="wain-companion-walk-script">
+(()=>{const companion=document.getElementById("wainCompanion"),button=document.getElementById("wainCompanionButton"),bubble=document.getElementById("wainCompanionBubble");if(!companion||!button)return;
+let stopTimer=0,lastY=window.scrollY,raf=0,lastHint=0;
+const walk=()=>{companion.classList.add("is-walking");window.clearTimeout(stopTimer);stopTimer=window.setTimeout(()=>companion.classList.remove("is-walking"),420);};
+window.addEventListener("scroll",()=>{if(raf)return;raf=window.requestAnimationFrame(()=>{raf=0;const y=window.scrollY,delta=y-lastY;lastY=y;if(Math.abs(delta)>1)walk();if(bubble&&Date.now()-lastHint>18000&&Math.abs(delta)>100){bubble.textContent=delta>0?"أنا معك، نكمل استكشاف؟":"رجعنا فوق! وش ودك نكتشف؟";bubble.classList.add("show");lastHint=Date.now();window.setTimeout(()=>bubble.classList.remove("show"),2400);}});},{passive:true});
+button.addEventListener("click",()=>{walk();if(bubble){bubble.textContent="هلا! أنا أمشي معك في WAIN. اضغطني إذا احتجت اقتراح.";bubble.classList.add("show");window.setTimeout(()=>bubble.classList.remove("show"),3200);}});
+})();
+</script>
 </body></html>
