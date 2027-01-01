@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- Riyadh clock refresh: keep the latest clock layout and live time update. -->
+<!-- Visitor-local clock: display each visitor device local time. -->
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f4faff">
 <meta name="description" content="WAIN — اكتشف أماكن تناسب طلعتك وشارك تجاربك."><meta name="theme-color" content="#f4faff"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><title>WAIN — وين تروح؟</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -314,7 +314,7 @@ const $=id=>document.getElementById(id), DEFAULT={lat:24.7136,lon:46.6753,label:
 const SB_URL="https://lmjnvwyxmugxywtraaqk.supabase.co",SB_KEY="sb_publishable_Mx5c-pMfenY3nU7J1r8wzQ_yZCqjw-Q";
 const sb=window.supabase?.createClient?window.supabase.createClient(SB_URL,SB_KEY):null;
 const endpoints=["https://overpass.private.coffee/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
-function updateClock(){const d=new Date();$("siteClock").textContent=new Intl.DateTimeFormat("ar-SA",{timeZone:"Asia/Riyadh",hour:"2-digit",minute:"2-digit",hour12:true}).format(d); }
+function updateClock(){const d=new Date();$("siteClock").textContent=new Intl.DateTimeFormat(navigator.language||"ar-SA",{hour:"2-digit",minute:"2-digit",hour12:true}).format(d); }
 updateClock();setInterval(updateClock,15000);
 
 let pendingInviteCode=new URL(location.href).searchParams.get("invite");
