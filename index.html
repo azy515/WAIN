@@ -268,7 +268,7 @@ html.wain-theme-transition,html.wain-theme-transition body,html.wain-theme-trans
 .hero-art .mascot .face:before{transform:translate(var(--mascot-eye-x,0px),var(--mascot-eye-y,0px));transition:transform .16s ease-out}
 .hero-art .mascot:before,.hero-art .mascot:after{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
 .hero-art .mascot.wain-scroll-follow{will-change:transform;cursor:pointer;animation:mascot-follow-enter .62s cubic-bezier(.2,.85,.25,1) both}
-.hero-art .mascot.wain-mascot-return{animation:mascot-follow-return .58s cubic-bezier(.2,.75,.25,1) both}
+.hero-art .mascot.wain-mascot-return{animation:none!important;will-change:transform}
 .hero-art .mascot.wain-mascot-hover:before{transform:rotate(32deg) translateY(-4px)}
 .hero-art .mascot.wain-mascot-hover:after{transform:scaleX(-1) rotate(32deg) translateY(-4px)}
 .hero-art .mascot.wain-mascot-pop{animation:mascot-pop .55s cubic-bezier(.2,.8,.25,1)!important}
@@ -701,8 +701,8 @@ let threshold=0,raf=0,following=false,popTimer=0;
 const measure=()=>{threshold=stage.getBoundingClientRect().top+window.scrollY+Math.min(90,stage.offsetHeight*.3);};
 const animate=(name)=>{mascot.classList.remove(name);void mascot.offsetWidth;mascot.classList.add(name);};
 const update=()=>{raf=0;const shouldFollow=window.scrollY>threshold;if(shouldFollow===following)return;following=shouldFollow;
-if(following){mascot.classList.remove("wain-mascot-return");mascot.classList.add("wain-scroll-follow");animate("wain-scroll-follow");}
-else{mascot.classList.remove("wain-scroll-follow");animate("wain-mascot-return");}
+if(following){mascot.getAnimations().forEach(a=>a.cancel());mascot.classList.remove("wain-mascot-return");mascot.classList.add("wain-scroll-follow");animate("wain-scroll-follow");}
+else{const from=mascot.getBoundingClientRect();mascot.classList.remove("wain-scroll-follow");void mascot.offsetWidth;const to=mascot.getBoundingClientRect();mascot.classList.add("wain-mascot-return");const dx=from.left-to.left,dy=from.top-to.top,sx=to.width?from.width/to.width:1,sy=to.height?from.height/to.height:1;const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;const motion=mascot.animate([{transform:"translate("+dx+"px,"+dy+"px) scale("+sx+","+sy+")"},{transform:"translate(0,0) scale(1,1)"}],{duration:reduced?1:760,easing:"cubic-bezier(.2,.78,.22,1)",fill:"both"});motion.onfinish=()=>mascot.classList.remove("wain-mascot-return");}
 };
 const gaze=(x,y)=>{const r=mascot.getBoundingClientRect(),dx=Math.max(-1,Math.min(1,(x-(r.left+r.width/2))/180)),dy=Math.max(-1,Math.min(1,(y-(r.top+r.height/2))/180));mascot.style.setProperty("--mascot-eye-x",(dx*3).toFixed(1)+"px");mascot.style.setProperty("--mascot-eye-y",(dy*2).toFixed(1)+"px");};
 window.addEventListener("mousemove",e=>gaze(e.clientX,e.clientY),{passive:true});
@@ -719,15 +719,5 @@ window.addEventListener("load",()=>{measure();update();},{once:true});
 
 <script>
 (()=>{const intro=document.getElementById("wainIntro");if(!intro)return;const finish=()=>intro.classList.add("is-hidden");window.setTimeout(finish,1750);intro.addEventListener("click",finish,{once:true});})();
-</script>
-<script id="wain-original-mascot-follow-script">
-(()=>{const mascot=document.querySelector(".hero-art .mascot"),stage=mascot?.closest(".hero-art");if(!mascot||!stage)return;
-let threshold=0,raf=0,following=false;
-const measure=()=>{threshold=stage.getBoundingClientRect().top+window.scrollY+Math.min(90,stage.offsetHeight*.3);};
-const update=()=>{raf=0;const shouldFollow=window.scrollY>threshold;if(shouldFollow!==following){following=shouldFollow;mascot.classList.toggle("wain-scroll-follow",following);}};
-measure();window.addEventListener("resize",()=>{measure();update();},{passive:true});
-window.addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(update);},{passive:true});
-window.addEventListener("load",()=>{measure();update();},{once:true});
-})();
 </script>
 </body></html>
